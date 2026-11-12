@@ -4,20 +4,37 @@ Planejamento de desenvolvimento em Python para Elcio e Kauã, referente à disci
 
 **Entrega prevista no enunciado: 03/12/2026.** O trabalho vale 20 pontos: Parte 1, 8 pontos; Parte 2, 8 pontos; comparação, documentação e entrega, 4 pontos.
 
-## Situação em 11/11/2026
+## Situação em 12/11/2026
 
 O repositório Git local foi criado em uma pasta nova chamada `trabalho2-ia`. Esta versão contém somente planejamento. Não há algoritmos, experimentos, resultados, instalação executável ou repositório remoto publicados.
 
 Decisões da dupla:
 
 - Linguagem: Python.
+- Base da Parte 1: **Rice (Cammeo and Osmancik), UCI ID 545**, escolhida pela dupla em 12/11/2026.
 - Desenvolvimento cooperativo e equilibrado, com revisão cruzada e compreensão das duas partes por ambos.
 - Problema da Parte 2: **44. Montagem de prova a partir de banco de questões equilibrando dificuldade e tópicos.**
 - Entradas pedagógicas: número de questões, dificuldade geral desejada, tempo máximo e extensão do conteúdo.
 - Relação desejada: conteúdo mais extenso leva a uma prova mais tranquila; conteúdo curto permite uma prova mais difícil.
 - AG, PSO binário e CLONALG serão implementados pela dupla, usando um avaliador comum.
 
-**Base recomendada, ainda não escolhida pela dupla:** Rice (Cammeo and Osmancik), UCI, classificação de variedades de arroz por medidas dos grãos. O planejamento da Parte 1 usa essa hipótese para já ser executável como roteiro. A escolha precisa ser apresentada ao professor antes dos experimentos definitivos.
+**Planejamento da Parte 1 consolidado para Rice:** classificação das variedades Cammeo e Osmancik a partir das sete medidas dos grãos. A seleção da base está concluída. A escolha precisa ser apresentada ao professor antes dos experimentos definitivos; essa apresentação ainda não foi informada. A ficha inicial de origem e o procedimento de obtenção estão em [Dados da Parte 1](data/README.md).
+
+## Plano consolidado da Parte 1
+
+| Item | Definição para implementação |
+| --- | --- |
+| Tarefa | Classificação binária: Cammeo ou Osmancik |
+| Dados | Sete atributos numéricos; preservar o arquivo original e auditar antes de modelar |
+| Partição | 80% treino e 20% teste estratificados; adaptar por grupos se a auditoria indicar dependências |
+| Validação | Cinco folds comuns no treino; ajuste de transformações dentro de Pipeline |
+| Modelos | Árvore de Decisão, KNN, SVM, Random Forest e AdaBoost |
+| Seleção | F1 macro na validação; acurácia, precisão macro e revocação macro também reportadas |
+| Ajuste planejado | 41 configurações, 205 ajustes de validação e cinco refits, além das verificações de escala |
+| Teste | Um lote final com os cinco modelos escolhidos somente pelo treino |
+| Divisão | Elcio conduz EDA, Árvore e Random Forest; Kauã conduz carga, pipelines, KNN, SVM e AdaBoost; revisão cruzada |
+
+O plano está concluído para iniciar essa implementação; piloto, auditoria e apresentação da base continuam sendo etapas a executar, não resultados já obtidos.
 
 ## Proposta técnica resumida da Parte 2
 
@@ -35,11 +52,11 @@ Decisões da dupla:
 
 Esta seção é a proposta a apresentar no acompanhamento com o professor; não registra aprovação já obtida.
 
-## Próximas decisões
+## Próximas ações e pendências
 
-1. Elcio e Kauã escolherem a base da Parte 1; Rice é a recomendação.
-2. Apresentarem a escolha da base e a proposta do problema 44 ao professor.
-3. Confirmarem a interpretação de máscara/ordem e da observação sobre o CLONALG.
+1. Apresentarem a escolha de Rice e a proposta do problema 44 ao professor.
+2. Na implementação da Parte 1, obterem e auditarem Rice, registrando arquivo, data e hash antes de definir as partições.
+3. Confirmarem a interpretação de máscara/ordem e da observação sobre o CLONALG na Parte 2.
 4. Confirmarem quais limites devem receber penalização. Elcio informou que não recorda o sentido exato da anotação feita em aula.
 5. Ajustarem o esforço estimado à disponibilidade real da dupla.
 
@@ -84,3 +101,10 @@ trabalho2-ia/
 ```
 
 Na implementação, os comandos de instalação e execução serão acrescentados depois de testados. Todo caminho usado pelo programa será relativo ao projeto ou recebido por argumento. A publicação de um repositório Git público e a tag `v1.0-submissao` pertencem à etapa de entrega.
+
+## Histórico das decisões
+
+| Data | Decisão |
+| --- | --- |
+| 11/11/2026 | Repositório iniciado e planejamento das três partes registrado; Rice recomendada entre as alternativas |
+| 12/11/2026 | Elcio confirmou que a dupla escolheu Rice; planejamento da Parte 1 consolidado para essa base |
