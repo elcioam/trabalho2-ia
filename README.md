@@ -4,9 +4,9 @@ Planejamento de desenvolvimento em Python para Elcio e Kauã, referente à disci
 
 **Entrega prevista no enunciado: 03/12/2026.** O trabalho vale 20 pontos: Parte 1, 8 pontos; Parte 2, 8 pontos; comparação, documentação e entrega, 4 pontos.
 
-## Situação em 12/11/2026
+## Situação em 18/11/2026
 
-O repositório Git local foi criado em uma pasta nova chamada `trabalho2-ia`. Esta versão contém somente planejamento. Não há algoritmos, experimentos, resultados, instalação executável ou repositório remoto publicados.
+A Parte 1 já tem carga e auditoria de Rice, análise exploratória e preparação da validação cruzada. O manifesto local registra a divisão estratificada de 3.048 amostras de treino e 762 de teste. O [guia dos dados](data/README.md) explica como reproduzir a preparação. O [notebook de análise exploratória](notebooks/eda.ipynb) usa o conjunto de treino.
 
 Decisões da dupla:
 
@@ -34,7 +34,7 @@ Decisões da dupla:
 | Teste | Um lote final com os cinco modelos escolhidos somente pelo treino |
 | Divisão | Elcio conduz EDA, Árvore e Random Forest; Kauã conduz carga, pipelines, KNN, SVM e AdaBoost; revisão cruzada |
 
-O plano está concluído para iniciar essa implementação; piloto, auditoria e apresentação da base continuam sendo etapas a executar, não resultados já obtidos.
+A próxima etapa é integrar os cinco modelos ao protocolo comum. A apresentação da base ao professor precede os experimentos definitivos.
 
 ## Proposta técnica resumida da Parte 2
 
@@ -55,7 +55,7 @@ Esta seção é a proposta a apresentar no acompanhamento com o professor; não 
 ## Próximas ações e pendências
 
 1. Apresentarem a escolha de Rice e a proposta do problema 44 ao professor.
-2. Na implementação da Parte 1, obterem e auditarem Rice, registrando arquivo, data e hash antes de definir as partições.
+2. Integrar os cinco classificadores às partições e ao pré-processamento da Parte 1.
 3. Confirmarem a interpretação de máscara/ordem e da observação sobre o CLONALG na Parte 2.
 4. Confirmarem quais limites devem receber penalização. Elcio informou que não recorda o sentido exato da anotação feita em aula.
 5. Ajustarem o esforço estimado à disponibilidade real da dupla.
@@ -64,7 +64,7 @@ O código futuro deverá ser simples, consistente, explicado por comentários t�
 
 ## Estrutura futura
 
-As pastas abaixo descrevem a arquitetura planejada; não indicam arquivos já implementados.
+As pastas abaixo descrevem a arquitetura planejada ao final do trabalho.
 
 ```text
 trabalho2-ia/
@@ -100,7 +100,7 @@ trabalho2-ia/
     relatorio.pdf
 ```
 
-Na implementação, os comandos de instalação e execução serão acrescentados depois de testados. Todo caminho usado pelo programa será relativo ao projeto ou recebido por argumento. A publicação de um repositório Git público e a tag `v1.0-submissao` pertencem à etapa de entrega.
+Os comandos já testados para a preparação dos dados estão no [guia de Rice](data/README.md). O README final reunirá os comandos das duas partes e a reprodução das saídas após os experimentos. A publicação de um repositório Git público e a tag `v1.0-submissao` pertencem à etapa de entrega.
 
 ## Histórico das decisões
 

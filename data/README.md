@@ -4,43 +4,45 @@
 
 **Rice (Cammeo and Osmancik)** foi escolhida por Elcio e Kauã em **12/11/2026**. A tarefa será classificar a variedade do grão a partir das medidas tabulares já disponibilizadas, sem processamento das imagens originais.
 
-| Campo | Registro de planejamento |
+| Campo | Registro |
 | --- | --- |
 | Fonte | [UCI Machine Learning Repository, ID 545](https://archive.ics.uci.edu/dataset/545/rice+cammeo+and+osmancik) |
 | DOI do dataset | [10.24432/C5MW4Z](https://doi.org/10.24432/C5MW4Z) |
 | Referência metodológica | Ilkay Cinar e Murat Koklu, 2019, conforme o registro do UCI |
-| Licença informada na fonte | CC BY 4.0, consultada no planejamento de 11/11/2026 |
-| Arquivo esperado | `Rice_Cammeo_Osmancik.arff` |
+| Licença informada na fonte | CC BY 4.0 |
+| Arquivo | `Rice_Cammeo_Osmancik.arff` |
+| Aquisição | 18/11/2026, pelo [ZIP oficial do UCI](https://archive.ics.uci.edu/static/public/545/rice%2Bcammeo%2Band%2Bosmancik.zip) |
+| SHA-256 do ARFF | `1af97883100c89de2ea2972f7a28d428f4f1c14711a61defc0b0569e9eb65665` |
 | Alvo | `Class`, com Cammeo e Osmancik |
-| Dimensão publicada | 3.810 registros e sete atributos de entrada; conferir no arquivo obtido |
+| Dimensão conferida | 3.810 registros e sete atributos numéricos |
 | Escolha pela dupla | Confirmada em 12/11/2026 |
 | Apresentação ao professor | Ainda não informada |
 
-Os sete atributos previstos são `Area`, `Perimeter`, `Major_Axis_Length`, `Minor_Axis_Length`, `Eccentricity`, `Convex_Area` e `Extent`. Na aquisição, conferir grafia, tipos e descrições no ARFF e no dicionário oficial. `Class` será usado somente como alvo.
+Os sete atributos são `Area`, `Perimeter`, `Major_Axis_Length`, `Minor_Axis_Length`, `Eccentricity`, `Convex_Area` e `Extent`. A coluna `Class` é usada como alvo.
 
-Esta é a ficha inicial de planejamento. O arquivo ainda não foi baixado nem auditado nesta etapa. As dimensões e a licença acima são informações de origem já consultadas, não constatações de uma análise local.
+Referência do conjunto de dados: [Rice (Cammeo and Osmancik), UCI Machine Learning Repository (2019)](https://doi.org/10.24432/C5MW4Z).
 
-## Procedimento de obtenção para a implementação
+## Obtenção e preparação
 
-1. Abrir a página oficial do UCI indicada acima e obter o arquivo de download do dataset.
-2. Preservar o material original em `data/raw/rice/`, extraindo o ARFF sem alterar seu conteúdo. Manter também os avisos e pedidos de citação que acompanharem os dados.
-3. Registrar data de aquisição, endereço efetivamente usado, nome e hash SHA-256 do arquivo. Conferir a licença da versão obtida e copiar a citação recomendada pelo UCI para a documentação.
-4. Ler o ARFF, conferir esquema e rótulos, converter bytes de rótulos para texto se necessário e auditar ausências, duplicidades e valores inválidos.
-5. Registrar as contagens reais. Aplicar o protocolo de partições, preservando grupos quando necessário.
+Na raiz do repositório, execute os comandos abaixo em PowerShell com Python 3.13:
 
-Não criar um hash, data de aquisição ou contagens de auditoria antes de obter os arquivos. Os caminhos são relativos à raiz do projeto. A pasta `data/raw/` está ignorada pelo Git; a entrega deve permitir obter novamente os mesmos dados por instruções ou pelo carregador que vier a ser implementado.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m src.supervised.data
+.\.venv\Scripts\python.exe -m src.supervised.prepare
+```
 
-## Registro a completar na aquisição
+O primeiro módulo confere o hash e preserva o ARFF e o aviso de citação em `data/raw/rice/`. O segundo gera `data/processed/split_manifest.json` com a auditoria, a semente e os IDs das partições. Ambos os diretórios são locais. Para usar um arquivo já obtido, passe seu caminho com `--entrada` ao módulo `prepare`.
 
-- [ ] Data e endereço de obtenção registrados.
-- [ ] Arquivo original e eventuais avisos preservados.
-- [ ] Hash SHA-256 calculado e salvo no manifesto.
-- [ ] Licença e citação da versão obtida conferidas.
-- [ ] Contagens reais, tipos, rótulos, ausências e duplicidades registrados.
-- [ ] IDs estáveis e regras de grupos definidos.
-- [ ] Partições e folds persistidos sem usar o teste para decisões de modelagem.
+## Auditoria e divisão
 
-**Responsável pela aquisição e auditoria:** Kauã. **Revisor:** Elcio. A interpretação da base e a EDA serão conduzidas por Elcio, com revisão de Kauã, conforme a divisão cooperativa.
+- 1.630 registros Cammeo e 2.180 Osmancik.
+- A versão obtida tem zero valores ausentes ou infinitos, zero linhas repetidas e zero repetições no conjunto dos sete atributos.
+- Divisão estratificada 80/20 com semente 2026, resultando em 3.048 registros de treino e 762 de teste. `row_id` é a posição da linha no ARFF, começando em zero.
+- A validação interna usa cinco folds estratificados no treino e preserva grupos com medidas idênticas quando há duplicidades.
+
+Para repetir a análise, abra o [notebook de Rice](../notebooks/eda.ipynb) com o kernel do ambiente virtual e execute todas as células após gerar o manifesto. As figuras são salvas em `results/tmp/eda/`.
 
 ## Dados da Parte 2
 
