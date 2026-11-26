@@ -1,0 +1,10 @@
+{
+  "bank": "data/optimization/questions.csv",
+  "proportions": {"variaveis": 0.25, "controle": 0.25, "funcoes": 0.25, "colecoes": 0.25},
+  "min_coverage": {"variaveis": 1, "controle": 1, "funcoes": 1, "colecoes": 1},
+  "instances": [
+    {"name": "I01-curto", "size": 10, "max_minutes": 40, "base_difficulty": 3, "extension": 0.0},
+    {"name": "I02-medio", "size": 15, "max_minutes": 55, "base_difficulty": 3, "extension": 0.5},
+    {"name": "I03-extenso", "size": 20, "max_minutes": 70, "base_difficulty": 3, "extension": 1.0}
+  ]
+}
