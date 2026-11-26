@@ -1,0 +1,28 @@
+{
+  "quantidade": 4,
+  "tempo_maximo": 10,
+  "dificuldade_base": 3,
+  "extensao": 0.5,
+  "cobertura_minima": {"A": 1, "B": 1},
+  "proporcoes": {"A": 0.5, "B": 0.5},
+  "questoes": [
+    {"id": "A1", "topico": "A", "dificuldade": 1, "minutos": 1},
+    {"id": "A2", "topico": "A", "dificuldade": 2, "minutos": 2},
+    {"id": "A3", "topico": "A", "dificuldade": 4, "minutos": 3},
+    {"id": "A4", "topico": "A", "dificuldade": 5, "minutos": 4},
+    {"id": "B1", "topico": "B", "dificuldade": 1, "minutos": 1},
+    {"id": "B2", "topico": "B", "dificuldade": 2, "minutos": 2},
+    {"id": "B3", "topico": "B", "dificuldade": 4, "minutos": 3},
+    {"id": "B4", "topico": "B", "dificuldade": 5, "minutos": 4}
+  ],
+  "referencias": {
+    "otimo_viavel": {"ids": ["A2", "A3", "B2", "B3"], "objetivo": 0.0, "tempo": 10},
+    "tempo_excedido": {
+      "ids": ["A3", "A4", "B3", "B4"],
+      "objetivo": 0.2625,
+      "violacao_tempo": 0.4,
+      "custo_busca": 4.2625
+    },
+    "topico_ausente": {"ids": ["A1", "A2", "A3", "A4"], "topicos_ausentes": ["B"]}
+  }
+}
