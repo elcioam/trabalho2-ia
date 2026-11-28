@@ -32,7 +32,7 @@ class SelectionTest(unittest.TestCase):
 
 class GridTest(unittest.TestCase):
     def test_grid_sizes_follow_plan(self):
-        expected = {"knn": 6, "svm": 9, "adaboost": 6}
+        expected = {"tree": 12, "knn": 6, "svm": 9, "random_forest": 8, "adaboost": 6}
         families = model_families()
         for name, size in expected.items():
             self.assertEqual(len(ParameterGrid(families[name]["grid"])), size)

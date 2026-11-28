@@ -8,11 +8,11 @@ import argparse
 from pathlib import Path
 
 import pandas as pd
-from sklearn.ensemble import AdaBoostClassifier
+from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier
 from sklearn.model_selection import GridSearchCV
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
-from sklearn.tree import DecisionTreeClassifier
+from sklearn.tree import DecisionTreeClassifier, export_text
 
 from .data import FEATURES, TARGET
 from .prepare import load_training_split
@@ -33,6 +33,15 @@ def model_families() -> dict[str, dict]:
     """Pipeline base e grade de cada família, na ordem fixa do planejamento."""
     stump = DecisionTreeClassifier(max_depth=1, random_state=MODEL_SEED)
     return {
+        # Árvore e ensembles de árvores usam limiares por atributo: dispensam escala.
+        "tree": {
+            "pipeline": make_pipeline(DecisionTreeClassifier(random_state=MODEL_SEED)),
+            "grid": {
+                "model__max_depth": [3, 5, None],
+                "model__min_samples_leaf": [1, 5],
+                "model__criterion": ["gini", "entropy"],
+            },
+        },
         # KNN e SVM dependem de distâncias e produtos internos: escala no Pipeline.
         "knn": {
             "pipeline": make_pipeline(KNeighborsClassifier(), scale=True),
@@ -44,6 +53,16 @@ def model_families() -> dict[str, dict]:
                 {"model__kernel": ["linear"], "model__C": [0.1, 1, 10]},
                 {"model__kernel": ["rbf"], "model__C": [0.1, 1, 10], "model__gamma": ["scale", 0.1]},
             ],
+        },
+        # Random Forest agrega árvores treinadas em amostras bootstrap e
+        # subconjuntos aleatórios de atributos em cada divisão.
+        "random_forest": {
+            "pipeline": make_pipeline(RandomForestClassifier(random_state=MODEL_SEED)),
+            "grid": {
+                "model__n_estimators": [100, 200],
+                "model__max_depth": [None, 8],
+                "model__min_samples_leaf": [1, 3],
+            },
         },
         # AdaBoost reajusta os pesos dos exemplos a cada toco de decisão.
         "adaboost": {
@@ -85,6 +104,16 @@ def evaluate_family(name: str, family: dict, train: pd.DataFrame, folds) -> pd.D
     return pd.DataFrame(rows)
 
 
+def explanatory_tree_rules(train: pd.DataFrame) -> str:
+    """Regras de uma árvore de profundidade 3, modelo apenas interpretativo.
+
+    Não substitui a árvore escolhida pela validação nem recebe suas métricas.
+    """
+    tree = DecisionTreeClassifier(max_depth=3, random_state=MODEL_SEED)
+    tree.fit(train.loc[:, list(FEATURES)], train[TARGET])
+    return export_text(tree, feature_names=list(FEATURES), decimals=3)
+
+
 def main() -> None:
     families = model_families()
     parser = argparse.ArgumentParser(description="Valida as grades no treino de Rice.")
@@ -105,6 +134,11 @@ def main() -> None:
     args.saida.parent.mkdir(parents=True, exist_ok=True)
     pd.concat(tables, ignore_index=True).to_csv(args.saida, index=False)
     print(f"Candidatos salvos em {args.saida}.")
+
+    if "tree" in args.modelos:
+        rules = args.saida.with_name("p1_tree_depth3_rules.txt")
+        rules.write_text(explanatory_tree_rules(train), encoding="utf-8")
+        print(f"Regras da árvore explicativa salvas em {rules}.")
 
 
 if __name__ == "__main__":
