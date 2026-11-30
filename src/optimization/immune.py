@@ -7,11 +7,14 @@ dificuldade cadastrada das questões nunca são alterados.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
 
-from .problem import Evaluation, sort_key
+from .evaluation import BudgetExhausted, Evaluator
+from .problem import Evaluation, Instance, sort_key
+from .repair import random_mask, repair
 
 
 @dataclass(frozen=True)
@@ -47,3 +50,55 @@ def clone(antibodies: list[np.ndarray], scores: list[Evaluation], indices: list[
             clones.append(antibodies[i].copy())
             parent_affinity.append(affinity(scores[i]))
     return clones, parent_affinity
+
+
+def mutation_intensity(aff: float, size: int) -> int:
+    """Número de trocas: h_max = max(2, K//3); menor afinidade, mais trocas."""
+    h_max = max(2, size // 3)
+    return max(1, math.ceil(h_max * (1 - aff)))
+
+
+def hypermutate(mask: np.ndarray, swaps: int, instance: Instance, rng: np.random.Generator) -> np.ndarray:
+    """Substitui `swaps` questões selecionadas por não selecionadas e aplica o reparo comum."""
+    child = mask.copy()
+    for _ in range(swaps):
+        selected, free = np.flatnonzero(child == 1), np.flatnonzero(child == 0)
+        if selected.size == 0 or free.size == 0:
+            break
+        child[rng.choice(selected)] = 0
+        child[rng.choice(free)] = 1
+    return repair(child, instance, rng)[0]
+
+
+def run_clonalg(
+    instance: Instance, seed: int, max_evaluations: int, config: ClonalgConfig = ClonalgConfig()
+) -> Evaluator:
+    rng = np.random.default_rng(seed)
+    evaluator = Evaluator(instance, max_evaluations)
+    antibodies: list[np.ndarray] = []
+    scores: list[Evaluation] = []
+    try:
+        for _ in range(config.population):
+            mask = random_mask(instance, rng)
+            scores.append(evaluator(mask))
+            antibodies.append(mask)
+
+        while True:
+            chosen = select_best(scores, config.selected)
+            clones, parent_aff = clone(antibodies, scores, chosen, config.clones_per_antibody)
+            # Maturação: cada clone mutado é avaliado; os pais seguem na disputa.
+            for c, aff in zip(clones, parent_aff):
+                mutant = hypermutate(c, mutation_intensity(aff, instance.size), instance, rng)
+                scores.append(evaluator(mutant))
+                antibodies.append(mutant)
+            # Renovação: mantém os melhores e insere novos anticorpos aleatórios.
+            keep = select_best(scores, config.population - config.new_antibodies)
+            antibodies = [antibodies[i] for i in keep]
+            scores = [scores[i] for i in keep]
+            for _ in range(config.new_antibodies):
+                mask = random_mask(instance, rng)
+                scores.append(evaluator(mask))
+                antibodies.append(mask)
+    except BudgetExhausted:
+        pass
+    return evaluator
