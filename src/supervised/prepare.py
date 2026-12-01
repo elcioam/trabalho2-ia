@@ -80,19 +80,30 @@ def prepare_rice(path: Path, output: Path) -> dict:
     return manifest
 
 
-def load_training_split(
-    path: Path = DEFAULT_DATA, manifest_path: Path = DEFAULT_MANIFEST
-) -> pd.DataFrame:
-    """Retorna somente as linhas de treino registradas para este ARFF."""
+def _load_split(name: str, path: Path, manifest_path: Path) -> pd.DataFrame:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if sha256(path.read_bytes()).hexdigest() != manifest["sha256"]:
         raise ValueError("O ARFF e o manifesto não correspondem. Gere as partições de novo.")
 
     partition = manifest["particao"]
-    train_ids = partition["treino"]
-    if len(set(train_ids)) != len(train_ids) or set(train_ids) & set(partition["teste"]):
+    train_ids, test_ids = partition["treino"], partition["teste"]
+    if len(set(train_ids)) != len(train_ids) or set(train_ids) & set(test_ids):
         raise ValueError("O manifesto tem IDs repetidos no treino ou sobreposição com o teste.")
-    return load_rice(path).loc[train_ids]
+    return load_rice(path).loc[partition[name]]
+
+
+def load_training_split(
+    path: Path = DEFAULT_DATA, manifest_path: Path = DEFAULT_MANIFEST
+) -> pd.DataFrame:
+    """Retorna somente as linhas de treino registradas para este ARFF."""
+    return _load_split("treino", path, manifest_path)
+
+
+def load_test_split(
+    path: Path = DEFAULT_DATA, manifest_path: Path = DEFAULT_MANIFEST
+) -> pd.DataFrame:
+    """Linhas do teste reservado; usado apenas pela avaliação final."""
+    return _load_split("teste", path, manifest_path)
 
 
 def main() -> None:

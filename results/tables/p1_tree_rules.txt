@@ -1,0 +1,24 @@
+Árvore escolhida pela validação (profundidade 3)
+
+|--- Major_Axis_Length <= 190.641
+|   |--- Major_Axis_Length <= 181.237
+|   |   |--- Major_Axis_Length <= 177.153
+|   |   |   |--- class: Osmancik
+|   |   |--- Major_Axis_Length >  177.153
+|   |   |   |--- class: Osmancik
+|   |--- Major_Axis_Length >  181.237
+|   |   |--- Perimeter <= 430.847
+|   |   |   |--- class: Osmancik
+|   |   |--- Perimeter >  430.847
+|   |   |   |--- class: Osmancik
+|--- Major_Axis_Length >  190.641
+|   |--- Perimeter <= 470.104
+|   |   |--- Major_Axis_Length <= 194.019
+|   |   |   |--- class: Cammeo
+|   |   |--- Major_Axis_Length >  194.019
+|   |   |   |--- class: Cammeo
+|   |--- Perimeter >  470.104
+|   |   |--- Major_Axis_Length <= 206.059
+|   |   |   |--- class: Cammeo
+|   |   |--- Major_Axis_Length >  206.059
+|   |   |   |--- class: Cammeo

@@ -1,0 +1,8 @@
+,Árvore de Decisão,Random Forest,AdaBoost
+Area,0.0,0.1164,0.0843
+Perimeter,0.0706,0.3106,0.0784
+Major_Axis_Length,0.9294,0.2931,0.7449
+Minor_Axis_Length,0.0,0.0282,0.0072
+Eccentricity,0.0,0.0757,0.0533
+Convex_Area,0.0,0.1561,0.0084
+Extent,0.0,0.0199,0.0236

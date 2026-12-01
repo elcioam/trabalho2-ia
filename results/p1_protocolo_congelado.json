@@ -1,0 +1,41 @@
+{
+  "dataset_sha256": "1af97883100c89de2ea2972f7a28d428f4f1c14711a61defc0b0569e9eb65665",
+  "manifest_sha256": "a999675b85365f0161439e7fc538d1c921926d624221f318ac486f9800a168c1",
+  "train_rows": 3048,
+  "cv": {
+    "folds": 5,
+    "seed": 2027,
+    "model_seed": 2028
+  },
+  "selection": "maior F1 macro médio; empate em 1e-6 pelo menor desvio e depois pela ordem da grade",
+  "versions": {
+    "python": "3.13.13",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1"
+  },
+  "winners": {
+    "tree": {
+      "model__criterion": "entropy",
+      "model__max_depth": 3,
+      "model__min_samples_leaf": 5
+    },
+    "knn": {
+      "model__n_neighbors": 11,
+      "model__weights": "uniform"
+    },
+    "svm": {
+      "model__C": 1,
+      "model__kernel": "linear"
+    },
+    "random_forest": {
+      "model__max_depth": 8,
+      "model__min_samples_leaf": 1,
+      "model__n_estimators": 100
+    },
+    "adaboost": {
+      "model__learning_rate": 0.5,
+      "model__n_estimators": 200
+    }
+  }
+}
