@@ -1,0 +1,78 @@
+{
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "budget_per_run": 5000,
+  "curve_step": 100,
+  "weights": {
+    "difficulty": 0.7,
+    "topics": 0.3,
+    "rho": 10.0
+  },
+  "instances": {
+    "I01-curto": {
+      "K": 10,
+      "T": 40.0,
+      "D_base": 3.0,
+      "extension": 0.0,
+      "target": 4.0,
+      "questions": 80
+    },
+    "I02-medio": {
+      "K": 15,
+      "T": 55.0,
+      "D_base": 3.0,
+      "extension": 0.5,
+      "target": 3.0,
+      "questions": 80
+    },
+    "I03-extenso": {
+      "K": 20,
+      "T": 70.0,
+      "D_base": 3.0,
+      "extension": 1.0,
+      "target": 2.0,
+      "questions": 80
+    }
+  },
+  "parameters": {
+    "AG": {
+      "population": 40,
+      "tournament": 3,
+      "crossover_rate": 0.8,
+      "mutation_rate": 0.2,
+      "elites": 2
+    },
+    "PSO": {
+      "particles": 40,
+      "inertia": 0.7,
+      "c1": 1.5,
+      "c2": 1.5,
+      "v_max": 4.0,
+      "v_init": 1.0
+    },
+    "CLONALG": {
+      "population": 40,
+      "selected": 10,
+      "clones_per_antibody": 5,
+      "new_antibodies": 4
+    },
+    "Aleatoria": {}
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "python": "3.13.13",
+    "numpy": "2.5.5",
+    "execution": "sequencial, um processo"
+  }
+}

@@ -15,8 +15,7 @@
 | SHA-256 do ARFF | `1af97883100c89de2ea2972f7a28d428f4f1c14711a61defc0b0569e9eb65665` |
 | Alvo | `Class`, com Cammeo e Osmancik |
 | Dimensão conferida | 3.810 registros e sete atributos numéricos |
-| Escolha pela dupla | Confirmada em 12/11/2026 |
-| Apresentação ao professor | Ainda não informada |
+| Escolha pela dupla | 12/11/2026 |
 
 Os sete atributos são `Area`, `Perimeter`, `Major_Axis_Length`, `Minor_Axis_Length`, `Eccentricity`, `Convex_Area` e `Extent`. A coluna `Class` é usada como alvo.
 
@@ -42,7 +41,7 @@ O primeiro módulo confere o hash e preserva o ARFF e o aviso de citação em `d
 - Divisão estratificada 80/20 com semente 2026, resultando em 3.048 registros de treino e 762 de teste. `row_id` é a posição da linha no ARFF, começando em zero.
 - A validação interna usa cinco folds estratificados no treino e preserva grupos com medidas idênticas quando há duplicidades.
 
-Para repetir a análise, abra o [notebook de Rice](../notebooks/eda.ipynb) com o kernel do ambiente virtual e execute todas as células após gerar o manifesto. As figuras são salvas em `results/tmp/eda/`.
+Para repetir a análise, abra o [notebook de Rice](../notebooks/eda.ipynb) com o kernel do ambiente virtual e execute todas as células após gerar o manifesto. As figuras são salvas em `results/figures/` com o prefixo `p1_eda_`.
 
 ## Dados da Parte 2
 
