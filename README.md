@@ -72,7 +72,7 @@ python -m venv .venv
 
 Em Linux ou macOS, troque `.\.venv\Scripts\python.exe` por `.venv/bin/python`. Todos os caminhos usados pelo código são relativos à raiz do repositório.
 
-Dependências (`requirements.txt`): numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, scikit-learn 1.9.1, matplotlib 3.11.2 e ipykernel 7.4.0. Os algoritmos da Parte 2 usam apenas numpy; nenhuma biblioteca de meta-heurísticas é utilizada.
+As versões das dependências estão fixadas em `requirements.txt`. Os algoritmos da Parte 2 usam apenas numpy; nenhuma biblioteca de meta-heurísticas é utilizada.
 
 ## Como reproduzir
 
@@ -127,7 +127,7 @@ O notebook [`notebooks/eda.ipynb`](notebooks/eda.ipynb) usa apenas a partição 
 
 - **Classes.** 42,8% Cammeo e 57,2% Osmancik. Um classificador que sempre responde Osmancik teria 57,2% de acurácia e F1 macro de 0,364. Por isso a acurácia sozinha não basta, e a seleção usa F1 macro.
 - **Separação por atributo** (`p1_eda_histogramas_por_classe.png`). O eixo maior, o perímetro, a área e a área convexa têm distribuições bem deslocadas entre as variedades, com uma faixa de sobreposição entre os picos. A excentricidade separa com mais sobreposição. O eixo menor e a extensão se sobrepõem quase totalmente. Nenhum atributo isolado separa as classes sem erro.
-- **Medianas no treino.** Eixo maior: Cammeo 205,5 px e Osmancik 175,6 px. Eixo menor: 88,8 e 84,8 px. Área: 14.239 e 11.571 px².
+- **Medianas no treino** (`p1_eda_medidas_por_variedade.png`, dispersão do eixo maior contra o eixo menor e boxplot da área por variedade). Eixo maior: Cammeo 205,5 px e Osmancik 175,6 px. Eixo menor: 88,8 e 84,8 px. Área: 14.239 e 11.571 px².
 - **Escalas** (`p1_eda_distribuicao_de_medidas.png`). A área varia de 7.551 a 18.913 px²; a extensão, de 0,497 a 0,861. Essa diferença de ordens de grandeza afeta métodos baseados em distância e produto interno.
 - **Correlações** (`p1_eda_correlacoes.png`). Há um bloco de medidas de tamanho muito correlacionadas: área e área convexa (0,999), perímetro e eixo maior (0,972), área e perímetro (0,967). A extensão é praticamente descorrelacionada das demais. As sete entradas foram mantidas, sem seleção de atributos nem PCA, para que a comparação use a base completa.
 - **Valores extremos.** Pontos fora dos bigodes dos boxplots são grãos plausíveis, não erros de medição, e permanecem nos dados.
@@ -226,7 +226,6 @@ Antes de abrir o teste, `train_models.py` gravou `results/p1_protocolo_congelado
 - **Ensembles versus árvore.** No teste, Random Forest e AdaBoost (0,9221) superaram a árvore (0,9199) em 0,002 de F1 macro, isto é, cerca de dois grãos a mais classificados corretamente em 762. Na validação, a ordem foi outra. Nesta base, a diferença está dentro da variação esperada e os ensembles custam mais para treinar (100 a 200 estimadores contra uma árvore de 15 nós), sem ganho claro de desempenho. A vantagem da árvore é a interpretabilidade: uma única regra sobre o eixo maior explica quase todas as decisões.
 - **Tipos de erro.** A árvore erra mais Osmancik como Cammeo (36) e menos Cammeo como Osmancik (24). Os demais modelos invertem esse padrão: erram mais Cammeo, a classe minoritária. Isso indica que a regra única da árvore desloca a fronteira para o lado de Cammeo, enquanto os modelos que combinam atributos favorecem a classe majoritária.
 - **Desbalanceamento.** A proporção 43/57 é moderada. A referência majoritária mostra por que a acurácia sozinha engana (57% sem aprender nada), enquanto o F1 macro dessa referência é 0,36. Precisão e revocação macro ficaram próximas em todos os modelos, sem sacrificar uma classe.
-- **Padronização.** Para KNN e SVM, a escala é decisiva: sem ela o F1 macro cai de 0,04 a 0,05. Para os modelos de árvore, ela não faria diferença.
 
 ---
 
@@ -238,14 +237,14 @@ Antes de abrir o teste, `train_models.py` gravou `results/p1_protocolo_congelado
 
 ### 2.2 Banco de questões e cenários
 
-**Banco** (`data/optimization/questions.csv`): 80 questões de fundamentos de programação em Python escritas pela dupla, cada uma com enunciado curto, tópico, dificuldade, tempo estimado e conceitos cobertos.
+**Banco** (`data/optimization/questions.csv`): 80 questões de fundamentos de programação em Python elaboradas para este trabalho, cada uma com enunciado curto, tópico, dificuldade, tempo estimado e conceitos cobertos.
 
 - **Tópicos:** variáveis e expressões, controle de fluxo, funções e coleções.
 - **Distribuição:** 20 questões por tópico, 4 por nível de dificuldade em cada tópico.
 - **Rubrica de dificuldade, de 1 a 5:** 1 = reconhecimento direto; 2 = aplicação simples; 3 = interpretação com mais de uma etapa; 4 = integração de conceitos; 5 = raciocínio ou depuração com várias etapas.
 - **Tempo estimado:** cresce com a dificuldade, mas não é uma cópia dela. Médias: 1,0 min no nível 1; 2,2 no nível 2; 3,5 no nível 3; 4,7 no nível 4; 6,6 no nível 5.
 
-Dificuldade e tempo são estimativas didáticas da dupla, sem calibração com alunos.
+Dificuldade e tempo são estimativas didáticas, sem calibração com alunos.
 
 **Entradas pedagógicas de cada prova:**
 
@@ -315,7 +314,7 @@ F(x) = J(x) + 10 · P(x)
 
 J, P e F ficam em campos separados nos resultados; o valor reportado é sempre o objetivo original J da melhor prova **viável**.
 
-**Decisões de formulação da dupla:**
+**Decisões de formulação:**
 
 - **Penalização das violações.** Estourar o tempo, errar a quantidade ou deixar um tópico sem questão gera penalidade, igual para AG, PSO e CLONALG. O tempo não é corrigido pelo reparo: uma prova acima de T continua inviável e penalizada.
 - **Máscara e aleatoriedade.** A máscara indica *quais* questões entram. A aleatoriedade vem da amostragem inicial sobre o banco inteiro e dos operadores; nenhuma prova é montada pegando as primeiras linhas do banco.
@@ -432,9 +431,9 @@ Estatísticas do melhor J viável ao final das 5.000 avaliações, sobre as 10 s
 | Método | Melhor J | Média ± desvio | Mediana (IQR) | Execuções no ótimo | Mediana de avaliações até o ótimo | Tempo médio (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **AG** | **0,0000** | **0,0000 ± 0,0000** | 0,0000 (0,0000) | **10/10** | 400 | 0,69 |
-| PSO binário | 0,0000 | 0,0119 ± 0,0053 | 0,0150 (0,0062) | 1/10 | 900 | 2,46 |
+| PSO binário | 0,0000 | 0,0119 ± 0,0053 | 0,0150 (0,00625) | 1/10 | 900 | 2,46 |
 | **CLONALG** | **0,0000** | **0,0000 ± 0,0000** | 0,0000 (0,0000) | **10/10** | 400 | 0,60 |
-| Busca aleatória | 0,0300 | 0,0380 ± 0,0066 | 0,0388 (0,0088) | 0/10 | — | 0,51 |
+| Busca aleatória | 0,0300 | 0,0380 ± 0,0066 | 0,03875 (0,0088) | 0/10 | — | 0,51 |
 
 As avaliações até o ótimo são lidas na grade de 100 em 100 avaliações; "—" indica que nenhuma execução chegou ao ótimo. O desvio-padrão é amostral (ddof = 1).
 
@@ -445,6 +444,15 @@ As avaliações até o ótimo são lidas na grade de 100 em 100 avaliações; "�
 | I01-curto | 0,89 | 0,75 | 0,66 | 0,77 |
 | I02-medio | 0,92 | 0,60 | 0,73 | 0,59 |
 | I03-extenso | 0,99 | 0,79 | 0,95 | 0,43 |
+
+**Exemplos de melhores provas encontradas** (IDs na ordem de apresentação, coluna `question_ids` de `runs.csv`):
+
+| Cenário | Execução | J | Questões | Dificuldade média | Tempo | Tópicos (variáveis/controle/funções/coleções) |
+| --- | --- | ---: | --- | ---: | ---: | --- |
+| I01-curto | AG, semente 105 | 0,065 | CTL20, FUN15, VAR04, VAR19, CTL13, CTL14, VAR14, COL14, COL18, FUN07 | 3,8 (alvo 4) | 40 de 40 min | 3/3/2/2 |
+| I03-extenso | AG, semente 101 | 0,000 | CTL12, COL05, CTL07, FUN08, COL03, CTL16, VAR17, VAR12, COL11, CTL11, FUN13, VAR11, VAR02, VAR16, FUN17, COL06, COL01, FUN11, CTL08, FUN18 | 2,0 (alvo 2) | 48 de 70 min | 5/5/5/5 |
+
+A prova do I01 mostra o conflito do cenário: para se aproximar do alvo 4, ela usa duas questões de nível 5 e cinco de nível 4, e o limite de 40 minutos impede trocar as questões mais fáceis por difíceis. A prova do I03 atinge exatamente a média 2 e a distribuição de 25% por tópico, com folga de tempo.
 
 **Figuras:**
 
@@ -486,24 +494,10 @@ As avaliações até o ótimo são lidas na grade de 100 em 100 avaliações; "�
 
 Ambiente usado para todos os resultados: Windows 10 (64 bits), processador AMD Ryzen 5 5500U, 10 GB de RAM, Python 3.13.13, com as versões de `requirements.txt`. As execuções da Parte 2 foram sequenciais, em um único processo. Os arquivos `results/p1_protocolo_congelado.json` e `results/runs/final/protocol.json` registram versões, parâmetros, pesos, cenários e o equipamento.
 
-Saídas e onde são usadas:
-
-| Arquivo | Conteúdo |
-| --- | --- |
-| `results/tables/p1_cv_candidates.csv` | 41 configurações, métricas por fold |
-| `results/tables/p1_cv_summary.csv` | configuração escolhida por modelo e referência |
-| `results/tables/p1_scaling.csv` | ablação de padronização |
-| `results/tables/p1_test_metrics.csv`, `p1_test_predictions.csv`, `p1_confusion_matrices.csv` | resultados do teste |
-| `results/tables/p1_tree_rules.txt`, `p1_feature_importance.csv` | interpretação |
-| `results/runs/final/runs.csv` | uma linha por execução: J, componentes, tempo, IDs da prova na ordem de apresentação |
-| `results/runs/final/curves.csv` | melhor J viável a cada 100 avaliações por execução |
-| `results/tables/p2_summary.csv` | estatísticas por cenário e método |
-| `results/figures/*.png` | todas as figuras citadas neste documento |
-
 ## Limitações
 
 - **Rice.** As medidas vêm de um único estudo, com duas variedades cultivadas na Turquia e condições de captura de imagem fixas. Os resultados não devem ser generalizados para outras variedades ou equipamentos. A estimativa do teste vem de uma única divisão 80/20. O desvio entre folds descreve a variação entre partições, mas não é um intervalo de confiança. As diferenças entre os cinco modelos (menos de 0,01 de F1 macro) são pequenas demais para afirmar superioridade sem um teste estatístico, que ficou fora do escopo.
-- **Banco de questões.** Dificuldade e tempo são estimativas didáticas da dupla, sem medição com alunos reais. Cada questão tem um único tópico.
+- **Banco de questões.** Dificuldade e tempo são estimativas didáticas, sem medição com alunos reais. Cada questão tem um único tópico.
 - **Formulação.** Os pesos 0,7/0,3, a penalidade ρ = 10 e o deslocamento do alvo (1 ponto por extensão) são escolhas de projeto, mantidas iguais para todos os métodos. Outros pesos mudariam o equilíbrio entre dificuldade e tópicos. A ordem das questões não é otimizada.
 - **Cenários.** O I02 tem ótimo de fácil alcance e não diferencia os métodos. Como K e T mudam junto com a extensão, os cenários não isolam o efeito da extensão sozinha. Para o I01, o melhor valor encontrado (0,065) não foi provado ótimo.
 - **Parâmetros dos algoritmos.** Foram fixados antes da comparação e não passaram por ajuste fino individual. Outros parâmetros poderiam mudar a posição do PSO, em especial.
