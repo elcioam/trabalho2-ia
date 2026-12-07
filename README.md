@@ -40,12 +40,13 @@ data/README.md                        origem, licença, hash e auditoria de Rice
 data/optimization/questions.csv       banco com 80 questões
 notebooks/eda.ipynb                   análise exploratória (somente treino)
 src/supervised/                       carga, partições, validação cruzada e teste
-src/optimization/                     formulação, reparo, orçamento, AG, PSO, CLONALG e experimentos
+src/optimization/                     formulação, reparo, orçamento, AG, PSO, CLONALG, experimentos e diagnósticos
 src/significance.py                   testes de McNemar e de Mann-Whitney sobre os resultados salvos
 src/report_figures.py                 figuras usadas no relatório
 tests/                                testes das regras do projeto
 results/tables/, results/figures/     tabelas e figuras das duas partes (figuras do PDF em results/figures/relatorio/)
 results/runs/                         registros de cada execução da Parte 2
+reports/relatorio.pdf                 relatório técnico em PDF
 ```
 
 Requisitos: Python 3.13 e acesso à internet para baixar Rice uma vez. Na raiz do repositório, em PowerShell:
@@ -73,12 +74,13 @@ Os comandos abaixo, na ordem, regeneram todos os resultados (sempre com o Python
 | 6. Piloto da Parte 2 | `python -m src.optimization.experiment --fase piloto` | `results/runs/piloto/` | cerca de 5 s |
 | 7. Comparação final | `python -m src.optimization.experiment --fase final` | `results/runs/final/` | cerca de 2,5 min |
 | 8. Tabelas e curvas da Parte 2 | `python -m src.optimization.analyze` | `results/tables/p2_summary.csv`, `results/figures/p2_*.png` | segundos |
+| 9. Diagnósticos da Parte 2 | `python -m src.optimization.diagnostics` | `results/tables/p2_diagnostics.csv` | cerca de 3 min |
 | **Análises finais e testes** | | | |
-| 9. Testes estatísticos | `python -m src.significance` | `results/tables/p1_mcnemar.csv`, `p2_mann_whitney.csv` | cerca de 15 s |
-| 10. Figuras do relatório | `python -m src.report_figures` | `results/figures/relatorio/` | segundos |
-| 11. Testes | `python -m unittest discover -s tests -t .` | 48 testes | cerca de 2 s |
+| 10. Testes estatísticos | `python -m src.significance` | `results/tables/p1_mcnemar.csv`, `p2_mann_whitney.csv` | cerca de 15 s |
+| 11. Figuras do relatório | `python -m src.report_figures` | `results/figures/relatorio/` | segundos |
+| 12. Testes | `python -m unittest discover -s tests -t .` | 48 testes | cerca de 2 s |
 
-O passo 1 recusa um arquivo cujo SHA-256 difira do registrado. O passo 5 apenas reajusta as configurações congeladas no passo 4; os passos 8 e 9 só leem arquivos já gerados, e o passo 10 lê os resultados salvos e reajusta a árvore congelada no treino para desenhá-la.
+O passo 1 recusa um arquivo cujo SHA-256 difira do registrado. O passo 5 apenas reajusta as configurações congeladas no passo 4; os passos 8 e 10 só leem arquivos já gerados, e o passo 11 lê os resultados salvos e reajusta a árvore congelada no treino para desenhá-la. O passo 9 repete as execuções finais com as mesmas sementes, apenas observando os métodos, e gera os diagnósticos citados nas discussões: avaliações repetidas do AG (com e sem a regra do filho repetido), posições alteradas, tamanho sorteado e questões removidas no PSO, afinidades e empates do CLONALG.
 
 ---
 
@@ -401,4 +403,4 @@ Ambiente dos resultados: Windows 10 (64 bits), AMD Ryzen 5 5500U, 12 GB de RAM, 
 - Mann, H. B.; Whitney, D. R. On a test of whether one of two random variables is stochastically larger than the other. *Annals of Mathematical Statistics*, 18(1), 1947.
 - Deb, K. An efficient constraint handling method for genetic algorithms. *Computer Methods in Applied Mechanics and Engineering*, 186(2–4), 2000.
 
-A lista completa de referências está no relatório técnico.
+A lista completa de referências está no relatório técnico, em [reports/relatorio.pdf](reports/relatorio.pdf).
