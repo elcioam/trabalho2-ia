@@ -40,22 +40,26 @@ def select_best(scores: list[Evaluation], count: int) -> list[int]:
 
 
 def clone(antibodies: list[np.ndarray], scores: list[Evaluation], indices: list[int], copies: int):
-    """Cópias independentes de cada selecionado, com a afinidade do pai.
+    """Cópias independentes de cada selecionado, com a afinidade normalizada do pai.
 
+    `indices` vem ordenado do melhor para o pior. A afinidade normalizada vale 1
+    para o melhor selecionado e 0 para o pior: as afinidades 1/(1+F) das provas
+    viáveis ficam muito próximas, e sem normalizar a intensidade não variaria.
     Os pais são preservados; os clones serão modificados pela hipermutação.
     """
-    clones, parent_affinity = [], []
-    for i in indices:
+    clones, normalized = [], []
+    last = max(1, len(indices) - 1)
+    for rank, i in enumerate(indices):
         for _ in range(copies):
             clones.append(antibodies[i].copy())
-            parent_affinity.append(affinity(scores[i]))
-    return clones, parent_affinity
+            normalized.append(1.0 - rank / last)
+    return clones, normalized
 
 
-def mutation_intensity(aff: float, size: int) -> int:
-    """Número de trocas: h_max = max(2, K//3); menor afinidade, mais trocas."""
+def mutation_intensity(norm_affinity: float, size: int) -> int:
+    """Número de trocas: 1 para o melhor selecionado até h_max = max(2, K//3) para o pior."""
     h_max = max(2, size // 3)
-    return max(1, math.ceil(h_max * (1 - aff)))
+    return max(1, math.ceil(h_max * (1 - norm_affinity)))
 
 
 def hypermutate(mask: np.ndarray, swaps: int, instance: Instance, rng: np.random.Generator) -> np.ndarray:

@@ -59,6 +59,16 @@ class HypermutationAndLoopTest(unittest.TestCase):
         self.assertEqual(mutation_intensity(0.0, 15), 5)
         self.assertGreater(mutation_intensity(0.2, 15), mutation_intensity(0.9, 15))
 
+    def test_intensity_varies_even_with_close_affinities(self):
+        # Provas viáveis com J parecidos: a intensidade depende da posição no ranking.
+        masks = [problem.mask_from_ids(["A2", "A3", "B2", "B3"], self.small)] * 10
+        scores = [problem.evaluate(m, self.small) for m in masks]
+        _, norm = clone(masks, scores, list(range(10)), copies=1)
+        swaps = [mutation_intensity(a, 15) for a in norm]
+        self.assertEqual(swaps[0], 1)
+        self.assertEqual(swaps[-1], 5)
+        self.assertEqual(swaps, sorted(swaps))
+
     def test_hypermutation_keeps_structure_and_metadata(self):
         before = self.small.difficulty.copy()
         mask = problem.mask_from_ids(["A1", "A2", "B1", "B2"], self.small)
