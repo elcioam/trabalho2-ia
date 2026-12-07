@@ -2,8 +2,8 @@
 
 Não reavalia modelos no teste nem roda otimizadores: lê os CSVs do repositório.
 A árvore é reajustada no treino com a configuração congelada (determinística).
-As figuras são geradas no tamanho final da página IEEE (7,1 in para largura
-total e 3,5 in para uma coluna), com fonte de 8 pt. Uso: python -m src.report_figures
+As figuras são geradas no tamanho final da página do modelo SBC (5,9 in para a
+largura do texto e 2,85 in para meia largura), com fonte de 8 a 9 pt. Uso: python -m src.report_figures
 """
 
 import json
@@ -16,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 from sklearn.tree import DecisionTreeClassifier, plot_tree
 
@@ -25,9 +25,9 @@ from src.supervised.prepare import load_training_split
 
 OUT = Path("results/figures/relatorio")
 OUT.mkdir(parents=True, exist_ok=True)
-PAGINA, COLUNA = 7.1, 3.5
-plt.rcParams.update({"font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8,
-                     "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7})
+PAGINA, COLUNA = 5.9, 2.85  # largura do texto e meia largura no modelo SBC
+plt.rcParams.update({"font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9,
+                     "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 8})
 
 
 def numero(v, _=None):
@@ -46,9 +46,9 @@ def formatar(*axes):
         ax.yaxis.set_major_formatter(FORMATO)
 
 
-NOMES = {"Area": "Área (px²)", "Perimeter": "Perímetro (px)", "Major_Axis_Length": "Eixo maior (px)",
+NOMES = {"Area": "Área (mil px²)", "Perimeter": "Perímetro (px)", "Major_Axis_Length": "Eixo maior (px)",
          "Minor_Axis_Length": "Eixo menor (px)", "Eccentricity": "Excentricidade",
-         "Convex_Area": "Área convexa (px²)", "Extent": "Ocupação"}
+         "Convex_Area": "Área convexa (mil px²)", "Extent": "Ocupação"}
 CURTO = {"Area": "Área", "Perimeter": "Perímetro", "Major_Axis_Length": "Eixo maior",
          "Minor_Axis_Length": "Eixo menor", "Eccentricity": "Excentricidade",
          "Convex_Area": "Área convexa", "Extent": "Ocupação"}
@@ -62,46 +62,45 @@ INST = {"I01-curto": "I01 (curto)", "I02-medio": "I02 (médio)", "I03-extenso": 
 train = load_training_split()
 
 # Histogramas por classe
-fig, axes = plt.subplots(2, 4, figsize=(PAGINA, 3.2), layout="constrained")
+fig, axes = plt.subplots(2, 4, figsize=(PAGINA, 2.65), layout="constrained")
 for ax, col in zip(axes.flat, FEATURES):
+    escala = 1000 if "Area" in col else 1  # áreas em milhares, para os rótulos não se sobreporem
     for v in CLASSES:
-        ax.hist(train.loc[train[TARGET] == v, col], bins=30, alpha=0.6, color=CORES[v], label=v)
+        ax.hist(train.loc[train[TARGET] == v, col] / escala, bins=30, alpha=0.6, color=CORES[v], label=v)
     ax.set(xlabel=NOMES[col], ylabel="Grãos")
     formatar(ax)
-    ax.locator_params(axis="x", nbins=4)
+    ax.xaxis.set_major_locator(MaxNLocator(3))
 axes.flat[-1].axis("off")
 handles, labels = axes.flat[0].get_legend_handles_labels()
-axes.flat[-1].legend(handles, labels, loc="center", title="Variedade", fontsize=8)
+axes.flat[-1].legend(handles, labels, loc="center", title="Variedade", fontsize=9)
 fig.savefig(OUT / "hist_classes.png", dpi=300)
 plt.close(fig)
 
 # Correlação
 corr = train[list(FEATURES)].corr()
-fig, ax = plt.subplots(figsize=(COLUNA, 3.0), layout="constrained")
-im = ax.imshow(corr, cmap="RdBu_r", vmin=-1, vmax=1)
+fig, ax = plt.subplots(figsize=(COLUNA, 2.5), layout="constrained")
+ax.imshow(corr, cmap="RdBu_r", vmin=-1, vmax=1, aspect="auto")
 rot = [CURTO[c] for c in FEATURES]
 ax.set_xticks(range(7), rot, rotation=45, ha="right")
 ax.set_yticks(range(7), rot)
 for i in range(7):
     for j in range(7):
         r = corr.iloc[i, j]
-        ax.text(j, i, f"{r:.2f}".replace(".", ","), ha="center", va="center", fontsize=6.5,
+        ax.text(j, i, f"{r:.2f}".replace(".", ","), ha="center", va="center", fontsize=6,
                 color="white" if abs(r) > 0.6 else "black")
-cb = fig.colorbar(im, label="Coeficiente de Pearson", shrink=0.9)
-cb.ax.yaxis.set_major_formatter(FORMATO)
 fig.savefig(OUT / "correlacoes.png", dpi=300)
 plt.close(fig)
 
 # Padronização: pontos com barra de erro (eixo truncado sem barras cheias)
 esc = pd.read_csv("results/tables/p1_scaling.csv")
-fig, ax = plt.subplots(figsize=(COLUNA, 2.2), layout="constrained")
+fig, ax = plt.subplots(figsize=(COLUNA, 2.5), layout="constrained")
 for off, flag, rotulo, cor, marca in ((-0.08, False, "Sem padronização", "#7f7f7f", "o"),
                                       (0.08, True, "Com padronização", "black", "s")):
     linhas = esc[esc.standard_scaler == flag].set_index("family").loc[["knn", "svm_rbf"]]
     ax.errorbar(np.arange(2) + off, linhas.mean_f1_macro, yerr=linhas.std_f1_macro, fmt=marca,
                 color=cor, capsize=3, label=rotulo)
 ax.set_xticks([0, 1])
-ax.set_xticklabels(["KNN (k = 5)", "SVM RBF (C = 1)"])
+ax.set_xticklabels(["KNN\n(k = 5)", "SVM RBF\n(C = 1)"])
 ax.set(xlim=(-0.5, 1.5), ylim=(0.85, 0.95), ylabel="F1 macro médio")
 ax.yaxis.set_major_formatter(FORMATO)
 ax.grid(alpha=0.3, axis="y")
@@ -120,9 +119,10 @@ for ax, (fam, nome) in zip(axes, MODELOS.items()):
         for j in range(2):
             ax.text(j, i, f"{m[i, j]}\n({100 * share[i, j]:.1f}%)".replace(".", ","), ha="center",
                     va="center", color="white" if share[i, j] > 0.5 else "black", fontsize=7)
-    ax.set_xticks([0, 1], CLASSES)
-    ax.set_yticks([0, 1], CLASSES if fam == "tree" else ["", ""])
-    ax.set(title=nome, xlabel="Classe prevista")
+    ax.set_xticks([0, 1], ["Cam.", "Osm."], fontsize=7)
+    ax.set_yticks([0, 1], CLASSES if fam == "tree" else ["", ""], fontsize=7)
+    ax.set_title(nome)
+fig.supxlabel("Classe prevista", fontsize=9)
 axes[0].set_ylabel("Classe real")
 fig.savefig(OUT / "confusao.png", dpi=300)
 plt.close(fig)
@@ -131,7 +131,7 @@ plt.close(fig)
 params = json.loads(Path("results/p1_protocolo_congelado.json").read_text(encoding="utf-8"))["winners"]["tree"]
 tree = DecisionTreeClassifier(random_state=2028, **{k.replace("model__", ""): v for k, v in params.items()})
 tree.fit(train[list(FEATURES)], train[TARGET])
-fig, ax = plt.subplots(figsize=(PAGINA, 3.0), layout="constrained")
+fig, ax = plt.subplots(figsize=(PAGINA, 2.3), layout="constrained")
 plot_tree(tree, feature_names=[CURTO[c] for c in FEATURES], class_names=list(tree.classes_), filled=True,
           impurity=False, label="none", rounded=True, fontsize=7, ax=ax)
 
@@ -153,24 +153,26 @@ plt.close(fig)
 
 # Convergência
 curvas = pd.read_csv("results/runs/final/curves.csv")
-fig, axes = plt.subplots(1, 3, figsize=(PAGINA, 2.2), layout="constrained")
+fig, axes = plt.subplots(1, 3, figsize=(PAGINA, 1.85), layout="constrained")
 for ax, inst in zip(axes, INST):
     d = curvas[curvas.instance == inst]
     for alg in METODOS:
         piv = d[d.algorithm == alg].pivot(index="evaluations", columns="seed", values="best_feasible_J")
         ax.plot(piv.index, piv.median(axis=1), color=COR_MET[alg], label=METODOS[alg], lw=1.2)
         ax.fill_between(piv.index, piv.quantile(0.25, axis=1), piv.quantile(0.75, axis=1), color=COR_MET[alg], alpha=0.15)
-    ax.set(title=INST[inst], xlabel="Avaliações da função objetivo")
+    ax.set_title(INST[inst])
+    ax.locator_params(axis="x", nbins=3)
     ax.grid(alpha=0.3)
     formatar(ax)
 axes[0].set_ylabel(r"Melhor $J$ viável")
-axes[0].legend()
+axes[1].legend(loc="upper right")
+fig.supxlabel("Avaliações da função objetivo", fontsize=9)
 fig.savefig(OUT / "convergencia.png", dpi=300)
 plt.close(fig)
 
 # Distribuição final
 runs = pd.read_csv("results/runs/final/runs.csv")
-fig, axes = plt.subplots(1, 3, figsize=(PAGINA, 2.0), layout="constrained")
+fig, axes = plt.subplots(1, 3, figsize=(PAGINA, 1.8), layout="constrained")
 for ax, inst in zip(axes, INST):
     d = runs[runs.instance == inst]
     vals = [d[d.algorithm == a].best_J for a in METODOS]
@@ -178,7 +180,8 @@ for ax, inst in zip(axes, INST):
     for k, v in enumerate(vals, start=1):
         ax.scatter(np.full(len(v), k) + np.linspace(-0.12, 0.12, len(v)), v, s=6,
                    color=COR_MET[list(METODOS)[k - 1]], zorder=3)
-    ax.set_xticks(range(1, 5), list(METODOS.values()), rotation=15)
+    ax.set_xticks(range(1, 5), ["AG", "PSO", "CLONALG", "Aleat."], fontsize=7, rotation=30, ha="right",
+                  rotation_mode="anchor")
     ax.set_title(INST[inst])
     ax.grid(alpha=0.3, axis="y")
     ax.yaxis.set_major_formatter(FORMATO)
