@@ -14,7 +14,7 @@ O trabalho reúne duas investigações computacionais independentes, implementad
 ## Resultados em destaque
 
 - **Parte 1:** os cinco classificadores ficaram entre 0,920 e 0,928 de F1 macro no teste reservado. O SVM linear foi o melhor tanto na validação cruzada quanto no teste. A padronização melhorou KNN e SVM em 0,04 a 0,05 de F1 macro.
-- **Parte 2:** com 5.000 avaliações por execução, o AG chegou ao ótimo provado dos três cenários em todas as 10 sementes. O CLONALG chegou ao ótimo do I02 e do I03 sempre e ao do I01, o cenário mais restrito, em 6 de 10. O PSO binário ficou entre eles e a busca aleatória de referência.
+- **Parte 2:** com 5.000 avaliações por execução, o AG chegou ao ótimo provado das três instâncias em todas as 10 sementes. O CLONALG chegou ao ótimo do I02 e do I03 sempre e ao do I01, a instância mais restrita, em 6 de 10. O PSO binário ficou entre eles e a busca aleatória de referência.
 
 ![Matrizes de confusão dos cinco modelos no teste](results/figures/p1_confusion_matrices.png)
 
@@ -35,7 +35,7 @@ Todos os números deste documento vêm dos comandos de [Como reproduzir](#como-r
 ## Estrutura e instalação
 
 ```text
-configs/optimization_instances.json   cenários da Parte 2
+configs/optimization_instances.json   instâncias da Parte 2
 data/README.md                        origem, licença, hash e auditoria de Rice
 data/optimization/questions.csv       banco com 80 questões
 notebooks/eda.ipynb                   análise exploratória (somente treino)
@@ -69,7 +69,8 @@ Os comandos abaixo, na ordem, regeneram todos os resultados (sempre com o Python
 | 6. Piloto da Parte 2 | `python -m src.optimization.experiment --fase piloto` | `results/runs/piloto/` | cerca de 5 s |
 | 7. Comparação final | `python -m src.optimization.experiment --fase final` | `results/runs/final/` | cerca de 2,5 min |
 | 8. Tabelas e curvas da Parte 2 | `python -m src.optimization.analyze` | `results/tables/p2_summary.csv`, `results/figures/p2_*.png` | segundos |
-| 9. Testes | `python -m unittest discover -s tests -t .` | 44 testes | cerca de 2 s |
+| 9. Testes estatísticos | `python -m src.significance` | `results/tables/p1_mcnemar.csv`, `p2_mann_whitney.csv` | cerca de 15 s |
+| 10. Testes | `python -m unittest discover -s tests -t .` | 47 testes | cerca de 2 s |
 
 O passo 1 recusa um arquivo cujo SHA-256 difira do registrado. Os passos 5, 7 e 8 só leem arquivos gerados pelos passos anteriores.
 
@@ -88,12 +89,12 @@ O passo 1 recusa um arquivo cujo SHA-256 difira do registrado. Os passos 5, 7 e 
 | Atributos | 7 medidas extraídas de imagens: `Area`, `Perimeter`, `Major_Axis_Length`, `Minor_Axis_Length`, `Eccentricity`, `Convex_Area`, `Extent` |
 | Tarefa | Classificação binária do alvo `Class` |
 
-A base foi apresentada ao professor e autorizada para esta parte do trabalho antes dos experimentos. Ela é real, tabular e de tamanho adequado para validar cinco famílias de modelos com grades de hiperparâmetros. As medidas têm escalas muito diferentes (área em milhares de px², extensão entre 0 e 1), o que permite observar o efeito da padronização em KNN e SVM. A auditoria encontrou zero ausentes, infinitos, linhas repetidas ou vetores de medidas repetidos; nenhuma linha foi removida. Detalhes em [data/README.md](data/README.md).
+A base foi apresentada ao professor e autorizada para esta parte do trabalho antes dos experimentos. Ela é real, tabular e de tamanho adequado para validar cinco famílias de modelos com grades de hiperparâmetros. As medidas têm escalas muito diferentes (área em milhares de px², ocupação (`Extent`) entre 0 e 1), o que permite observar o efeito da padronização em KNN e SVM. A auditoria encontrou zero ausentes, infinitos, linhas repetidas ou vetores de medidas repetidos; nenhuma linha foi removida. Detalhes em [data/README.md](data/README.md).
 
 ### 1.2 Protocolo de avaliação
 
 1. **Teste reservado antes de qualquer ajuste:** divisão estratificada 80/20 (semente 2026), com 3.048 registros de treino e 762 de teste. Os IDs ficam no manifesto, junto com o hash do ARFF.
-2. **Cinco folds estratificados no treino** (semente 2027), gerados uma vez e reutilizados por todos os modelos e ablações.
+2. **Cinco partições (folds) estratificadas no treino** (semente 2027), gerados uma vez e reutilizados por todos os modelos e ablações.
 3. **Pré-processamento dentro do Pipeline:** o `StandardScaler` é ajustado apenas na parte de treino de cada fold, sem vazamento para a validação ou o teste. Não houve imputação nem codificação, pois não há ausentes nem atributos categóricos.
 4. **Teste usado uma única vez**, depois de congelar as escolhas.
 
@@ -102,7 +103,7 @@ A base foi apresentada ao professor e autorizada para esta parte do trabalho ant
 ![Distribuição dos atributos por variedade](results/figures/p1_eda_histogramas_por_classe.png)
 
 - **Classes:** um classificador que sempre responde Osmancik teria 57,2% de acurácia, mas F1 macro de apenas 0,364. Por isso a seleção usa F1 macro.
-- **Separação:** eixo maior, perímetro, área e área convexa têm distribuições bem deslocadas entre as variedades (medianas do eixo maior: Cammeo 205,5 px e Osmancik 175,6 px), com uma faixa de sobreposição. A excentricidade separa com mais sobreposição, e o eixo menor e a extensão quase não separam.
+- **Separação:** eixo maior, perímetro, área e área convexa têm distribuições bem deslocadas entre as variedades (medianas do eixo maior: Cammeo 205,5 px e Osmancik 175,6 px), com uma faixa de sobreposição. A excentricidade separa com mais sobreposição, o eixo menor separa pouco e a ocupação quase não separa.
 - **Correlações** (`p1_eda_correlacoes.png`): as medidas de tamanho são muito correlacionadas, como área e área convexa (0,999) e perímetro e eixo maior (0,972). As sete entradas foram mantidas, sem seleção de atributos nem PCA.
 - **Extremos:** pontos fora dos bigodes dos boxplots (`p1_eda_medidas_por_variedade.png`) são grãos plausíveis e permanecem nos dados.
 
@@ -120,11 +121,11 @@ Os modelos estocásticos usam semente 2028.
 
 São **41 configurações**, 205 ajustes de validação e 5 reajustes finais. Os modelos de árvore comparam um atributo com um limiar, então a escala não altera suas divisões. A Random Forest treina árvores em amostras bootstrap com sorteio de atributos e faz a média dos votos. O AdaBoost treina tocos de decisão em sequência, aumentando o peso dos exemplos errados.
 
-**Critério de seleção, fixado antes dos experimentos:** maior F1 macro médio nos folds; empate em até 1e-6 decidido pelo menor desvio-padrão e, depois, pela ordem da grade. Uma referência de classe majoritária foi avaliada nos mesmos folds só para contexto.
+**Critério de seleção, fixado antes dos experimentos:** maior F1 macro médio nas partições; empate em até 1e-6 decidido pelo menor desvio-padrão e, depois, pela ordem da grade. Uma referência de classe majoritária foi avaliada nos mesmos folds só para contexto.
 
 ### 1.5 Validação cruzada (treino)
 
-Média ± desvio-padrão nos cinco folds da configuração escolhida (`p1_cv_summary.csv`; todas as configurações em `p1_cv_candidates.csv`). Nesta parte, o desvio-padrão é o populacional, calculado sobre os cinco folds como no scikit-learn:
+Média ± desvio-padrão nas cinco partições da configuração escolhida (`p1_cv_summary.csv`; todas as configurações em `p1_cv_candidates.csv`). Nesta parte, o desvio-padrão é o populacional, calculado sobre os cinco folds como no scikit-learn:
 
 | Modelo | Configuração escolhida | Acurácia | Precisão macro | Revocação macro | F1 macro |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -135,22 +136,22 @@ Média ± desvio-padrão nos cinco folds da configuração escolhida (`p1_cv_sum
 | AdaBoost | 200 estimadores, `learning_rate=0,5` | 0,9275 ± 0,0077 | 0,9259 | 0,9267 | 0,9261 ± 0,0077 |
 | Referência: classe majoritária | — | 0,5722 | 0,2861 | 0,5000 | 0,3639 |
 
-- As cinco famílias ficam entre 0,923 e 0,930 de F1 macro, com diferenças menores que um desvio-padrão entre folds.
-- **Árvore:** as rasas (profundidade 3) foram as melhores; sem limite de profundidade, o F1 caiu para 0,884 a 0,901, com o maior desvio entre folds, sinal de sobreajuste.
-- **KNN:** o F1 cresce com o número de vizinhos (k=3: 0,907; k=5: 0,918; k=11: 0,924), porque mais vizinhos suavizam a fronteira na região de sobreposição.
+- As cinco famílias ficam entre 0,923 e 0,930 de F1 macro, com diferenças (até 0,007) da ordem do desvio-padrão entre partições (0,006 a 0,009).
+- **Árvore:** as rasas (profundidade 3) foram as melhores; sem limite de profundidade, o F1 caiu para 0,884 a 0,901, com o maior desvio entre partições, sinal de sobreajuste.
+- **KNN:** o F1 cresce com o número de vizinhos (com pesos uniformes, k=3: 0,908; k=5: 0,918; k=11: 0,924), porque mais vizinhos suavizam a fronteira na região de sobreposição.
 - **SVM:** todas as nove configurações ficaram entre 0,927 e 0,930; o kernel linear basta.
 - **Escolhas quase empatadas:** em todas as famílias, a primeira e a segunda configuração diferem cerca de 0,0003 de F1 macro. Várias escolhas ficaram na borda da grade (k = 11, profundidade 3 na árvore, 200 estimadores e taxa 0,5 no AdaBoost), então valores fora da grade poderiam ser um pouco melhores.
 
 ### 1.6 Efeito da padronização
 
-Mesmos folds e mesmos modelos; a única diferença em cada par é o `StandardScaler` (`p1_scaling.csv`):
+A comparação foi definida antes da seleção, com configurações intermediárias e fixas (KNN com k = 5; SVM RBF com C = 1). Com as mesmas partições, a única diferença em cada par é o `StandardScaler` (`p1_scaling.csv`):
 
 | Modelo | Sem padronização (F1 macro) | Com padronização (F1 macro) | Diferença |
 | --- | ---: | ---: | ---: |
 | KNN (k=5, uniform) | 0,8808 ± 0,0130 | 0,9182 ± 0,0056 | +0,037 |
 | SVM RBF (C=1, gamma=scale) | 0,8787 ± 0,0071 | 0,9275 ± 0,0064 | +0,049 |
 
-Sem padronização, a distância é dominada por `Area` e `Convex_Area` (milhares de px²), e atributos abaixo de 1, como `Eccentricity` e `Extent`, quase não contribuem. Padronizar coloca todos na mesma escala, melhora os dois métodos e reduz a variação entre folds do KNN.
+Sem padronização, a distância é dominada por `Area` e `Convex_Area` (milhares de px²), e atributos abaixo de 1, como a excentricidade e a ocupação, quase não contribuem. Padronizar coloca todos na mesma escala, melhora os dois métodos e reduz o desvio entre partições do KNN (de 0,0130 para 0,0056).
 
 ### 1.7 Interpretação da árvore
 
@@ -180,13 +181,14 @@ As matrizes de confusão estão na figura do início deste documento (contagens 
 - **Validação e teste coerentes:** as quedas de F1 macro do CV para o teste ficaram entre 0,000 e 0,006. A média de validação do melhor candidato tende a ser levemente otimista, pois ele foi escolhido entre vários; o teste é a estimativa independente.
 - **Ensembles versus árvore:** no teste, Random Forest e AdaBoost (0,9221) superaram a árvore (0,9199) por 0,002, cerca de dois grãos em 762; na validação, a ordem foi outra. A diferença está dentro da variação esperada, e os ensembles custam mais (100 a 200 estimadores contra uma árvore de 15 nós). A árvore tem a vantagem de ser explicável por uma única regra.
 - **Tipos de erro:** a árvore erra mais Osmancik como Cammeo (36 contra 24). Os demais modelos erram mais Cammeo, a classe minoritária (25 a 27 Osmancik previstos como Cammeo contra 29 a 32 Cammeo previstos como Osmancik).
+- **Significância:** pelo teste exato de McNemar sobre as predições do teste (`python -m src.significance`, tabela `p1_mcnemar.csv`), nenhuma diferença entre pares de modelos é significativa: SVM contra árvore teve 11 grãos acertados só pela SVM e 5 só pela árvore (p = 0,21); os ensembles contra a árvore, p ≥ 0,80.
 - **Desbalanceamento:** a proporção 43/57 é moderada. Precisão e revocação macro ficaram próximas em todos os modelos, sem sacrificar uma classe.
 
 ---
 
 ## Parte 2: montagem de prova (problema 44)
 
-### 2.1 Problema, banco e cenários
+### 2.1 Problema, banco e instâncias
 
 **44. Montagem de prova a partir de banco de questões equilibrando dificuldade e tópicos.** Escolher exatamente K questões de um banco para que a dificuldade média fique próxima de um alvo e a distribuição de tópicos fique próxima da desejada, respeitando o tempo máximo e a cobertura mínima de cada tópico.
 
@@ -194,9 +196,9 @@ As matrizes de confusão estão na figura do início deste documento (contagens 
 
 **Entradas da prova:** número de questões K, dificuldade base D_base (1 a 5), tempo máximo T (minutos) e extensão do conteúdo e (0 = curto, 1 = extenso). O alvo é calculado **uma vez, antes da busca**: `D_alvo = clip(D_base + (1 − 2e), 1, 5)`. Conteúdo extenso leva a uma prova mais tranquila; conteúdo curto permite uma prova mais difícil.
 
-**Cenários** (`configs/optimization_instances.json`): banco completo, quatro tópicos com 25% desejados para cada um, ao menos uma questão por tópico e `D_base = 3`.
+**Instâncias** (`configs/optimization_instances.json`): banco completo, quatro tópicos com 25% desejados para cada um, ao menos uma questão por tópico e `D_base = 3`.
 
-| Cenário | K | T (min) | e | D_alvo |
+| Instância | K | T (min) | e | D_alvo |
 | --- | ---: | ---: | ---: | ---: |
 | I01-curto | 10 | 40 | 0 | 4 |
 | I02-medio | 15 | 55 | 0,5 | 3 |
@@ -247,10 +249,10 @@ F(x) = J(x) + 10 · P(x)                                         custo de busca
 | Seleção | torneio de tamanho 3 com o comparador comum |
 | Cruzamento | uniforme, probabilidade 0,8 (sem cruzamento, o filho copia o primeiro pai) |
 | Mutação | probabilidade 0,2: troca uma questão escolhida por uma não escolhida |
-| Filho repetido | se, após o reparo, o filho for idêntico a um dos pais, recebe uma troca extra, para não gastar avaliação com uma prova já conhecida |
+| Filho repetido | se, após o reparo, o filho for idêntico a um dos pais, recebe uma troca extra, para não repetir a avaliação de um dos pais |
 | Substituição | geracional com elitismo de 2 indivíduos, seguida do reparo comum |
 
-**PSO binário** (`swarm.py`), adaptado de Kennedy e Eberhart (1997): cada partícula tem posição binária, velocidade real por questão, melhor posição própria (pbest) e acesso à melhor posição coletiva (gbest).
+**PSO binário** (`swarm.py`), adaptado de Kennedy e Eberhart (1997), com o peso de inércia de Shi e Eberhart (1998): cada partícula tem posição binária, velocidade real por questão, melhor posição própria (pbest) e acesso à melhor posição coletiva (gbest).
 
 ```text
 v ← 0,7·v + 1,5·r1·(pbest − x) + 1,5·r2·(gbest − x),   v limitado a [−4, 4]
@@ -266,11 +268,11 @@ São 40 partículas com velocidade inicial em U(−1, 1). A posição guardada �
 | --- | --- |
 | População | 40 anticorpos aleatórios |
 | Afinidade | `A = 1 / (1 + F)`; para viáveis, F = J |
-| Seleção e clonagem | os 10 melhores pelo comparador comum, 5 clones cada; os pais são preservados |
+| Seleção e clonagem | os 10 melhores pelo comparador comum, 5 clones cada (número constante, simplificação do original, que clona proporcionalmente à afinidade); os pais são preservados |
 | Hipermutação | `h = max(1, ⌈h_max · (1 − a)⌉)` trocas, com `h_max = max(2, ⌊K/3⌋)` e `a` a afinidade normalizada pela posição entre os 10 selecionados (1 para o melhor, 0 para o pior): o melhor recebe 1 troca e o pior, h_max |
 | Renovação | ficam os 36 melhores entre pais e clones e entram 4 anticorpos novos |
 
-A afinidade é normalizada pela posição porque as afinidades das provas viáveis ficam muito próximas (todas entre 0,8 e 1). Sem a normalização, a intensidade seria praticamente a mesma para todos os anticorpos selecionados.
+A afinidade é normalizada pela posição porque as afinidades dos 10 selecionados ficam entre 0,8 e 1 e, na maioria dos ciclos, são iguais. Sem a normalização, a intensidade seria praticamente a mesma para todos os anticorpos selecionados.
 
 **Busca aleatória** (`experiment.py`): sorteia máscaras com o mesmo reparo e avaliador até esgotar o orçamento. Serve de referência.
 
@@ -278,16 +280,18 @@ A afinidade é normalizada pela posição porque as afinidades das provas viáve
 
 | Item | Definição |
 | --- | --- |
-| Execuções | 4 métodos × 3 cenários × 10 sementes (101 a 110) = 120 execuções |
+| Execuções | 4 métodos × 3 instâncias × 10 sementes (101 a 110) = 120 execuções |
 | Orçamento | 5.000 avaliações por execução, iguais para todos |
-| Fluxos aleatórios | um fluxo por semente, método e cenário, derivado por `numpy.random.SeedSequence` |
+| Fluxos aleatórios | um fluxo por semente, método e instância, derivado por `numpy.random.SeedSequence` |
 | Execução | sequencial, alternando a ordem dos métodos entre sementes |
 | Curvas | melhor J viável a cada 100 avaliações |
 | Conferência | `check_runs` confirma o orçamento exato e reavalia cada melhor prova |
 
-**Piloto** (sementes 11 e 12, 500 avaliações, `results/runs/piloto/`): rodou sem erros e mostrou que o I02 atinge J = 0,015 até na busca aleatória. Os cenários e parâmetros foram mantidos sem alteração para a rodada final.
+**Piloto** (sementes 11 e 12, 500 avaliações, `results/runs/piloto/`): rodou sem erros e mostrou que a busca aleatória já atingia o ótimo do I02 (J = 0,015) em uma das duas sementes. As instâncias e os parâmetros foram mantidos sem alteração para a rodada final; o I02 ficou como controle de instância fácil.
 
-**Ótimos exatos dos cenários.** Os três ótimos foram provados a partir do banco, sem depender dos algoritmos:
+**Correções e repetição da comparação.** Uma primeira rodada completa revelou dois defeitos, corrigidos antes dos resultados abaixo: no AG, filhos idênticos a um dos pais eram reavaliados (com as dez sementes finais, de 70% a 81% das avaliações no I01 repetiam provas já vistas); no CLONALG, a intensidade calculada com a afinidade bruta resultava praticamente sempre em uma troca. Uma questão duplicada do banco (VAR07) foi substituída sem alterar dificuldade, tempo ou tópico. O piloto e a comparação final foram repetidos com as mesmas sementes, orçamento e parâmetros; o PSO e a busca aleatória não mudaram.
+
+**Ótimos exatos das instâncias.** Os três ótimos foram provados a partir do banco, sem depender dos algoritmos:
 
 - **I02 (0,015):** com K = 15, as cotas de 25% (3,75 por tópico) não são inteiras. A melhor divisão possível, 4/4/4/3, dá `E_topicos = 0,05`, logo `J ≥ 0,3 × 0,05 = 0,015`, e existem provas viáveis com média exatamente 3.
 - **I03 (0):** 20 questões permitem 5 por tópico e média exatamente 2 dentro de 70 minutos.
@@ -302,9 +306,9 @@ Melhor J viável ao final das 5.000 avaliações nas 10 sementes. Todas as 120 e
 | Método | Melhor J | Média ± desvio | Mediana (IQR) | No ótimo | Avaliações até o ótimo (mediana) | Tempo médio (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **AG** | **0,0650** | **0,0650 ± 0,0000** | 0,0650 (0,0000) | **10/10** | 2.100 | 0,88 |
-| PSO binário | 0,0825 | 0,1042 ± 0,0111 | 0,1000 (0,0150) | 0/10 | — | 3,18 |
-| CLONALG | 0,0650 | 0,07375 ± 0,0124 | 0,0650 (0,0175) | 6/10 | 2.250 | 0,68 |
-| Busca aleatória | 0,1150 | 0,1182 ± 0,0043 | 0,1175 (0,0000) | 0/10 | — | 0,50 |
+| PSO binário | 0,0825 | 0,1043 ± 0,0111 | 0,1000 (0,0150) | 0/10 | — | 3,18 |
+| CLONALG | 0,0650 | 0,0738 ± 0,0124 | 0,0650 (0,0175) | 6/10 | 2.250 | 0,68 |
+| Busca aleatória | 0,1150 | 0,1183 ± 0,0043 | 0,1175 (0,0000) | 0/10 | — | 0,50 |
 
 **I02-medio** (K = 15, T = 55 min, alvo 3; ótimo 0,015): os quatro métodos chegaram ao ótimo nas 10 execuções (média 0,0150 ± 0,0000). Mediana de avaliações até o ótimo: AG 100, CLONALG 100, busca aleatória 150 e PSO 400. Tempos médios: 0,91 s, 0,83 s, 0,48 s e 2,71 s.
 
@@ -321,7 +325,7 @@ Melhor J viável ao final das 5.000 avaliações nas 10 sementes. Todas as 120 e
 
 **Viabilidade:** todas as execuções acharam a primeira prova viável até a 8ª avaliação, pois o reparo já garante quantidade e cobertura. A fração de candidatos viáveis avaliados foi:
 
-| Cenário | AG | PSO | CLONALG | Aleatória |
+| Instância | AG | PSO | CLONALG | Aleatória |
 | --- | ---: | ---: | ---: | ---: |
 | I01-curto | 0,77 | 0,75 | 0,67 | 0,77 |
 | I02-medio | 0,77 | 0,60 | 0,66 | 0,59 |
@@ -329,7 +333,7 @@ Melhor J viável ao final das 5.000 avaliações nas 10 sementes. Todas as 120 e
 
 **Exemplos de provas ótimas** (IDs na ordem de apresentação):
 
-| Cenário | Execução | J | Questões | Dificuldade média | Tempo | Tópicos (var/ctl/fun/col) |
+| Instância | Execução | J | Questões | Dificuldade média | Tempo | Tópicos (var/ctl/fun/col) |
 | --- | --- | ---: | --- | ---: | ---: | --- |
 | I01-curto | AG, semente 101 | 0,065 | VAR14, COL18, FUN09, VAR19, CTL13, FUN19, VAR04, CTL04, CTL14, COL14 | 3,8 (alvo 4) | 40 de 40 min | 3/3/2/2 |
 | I03-extenso | AG, semente 101 | 0,000 | CTL13, FUN02, COL05, FUN06, FUN01, CTL18, CTL16, CTL11, COL13, CTL12, COL12, VAR11, VAR01, VAR19, COL16, FUN07, VAR02, FUN12, VAR06, COL17 | 2,0 (alvo 2) | 44 de 70 min | 5/5/5/5 |
@@ -339,46 +343,49 @@ A prova ótima do I01 usa oito questões de nível 4 e duas de nível 3 e ocupa 
 ### 2.7 Discussão da Parte 2
 
 - **Ganho sobre a referência:** no I01 e no I03, AG e CLONALG terminam bem abaixo da busca aleatória (I03: 0,000 contra 0,038; I01: 0,065 e 0,074 contra 0,118), e o PSO fica entre eles e a referência. O I02 tem ótimo fácil de alcançar e não diferencia os métodos.
-- **I01 é o cenário que separa os métodos:** o alvo 4 exige questões de nível 4 e 5, que levam de 4 a 7 minutos, e o limite de 40 minutos impede chegar à média 4. O AG encontrou o ótimo provado nas 10 sementes; o CLONALG, em 6; o PSO e a busca aleatória, em nenhuma.
-- **AG e CLONALG:** os dois fazem ajustes locais de poucas trocas, que é o necessário perto do ótimo. No I01, o AG foi mais consistente: a recombinação junta partes de provas boas diferentes, e a regra de filho repetido mantém o orçamento em provas novas (numa execução de conferência no I01, só 4,3% das avaliações repetiram uma prova já vista). O CLONALG concentra a busca nos 10 melhores anticorpos e, fora do ótimo, terminou em J = 0,0825 em três execuções e em 0,100 em uma.
-- **Por que o PSO ficou atrás:** cada bit é sorteado de forma independente pela sigmoide. Numa medição no I03, a nova máscara diferia da anterior em cerca de 30 das 80 posições por passo, já após o reparo. A busca fica exploratória e não faz os ajustes finos de poucas trocas.
-- **Tempo:** AG e CLONALG levam de 0,7 a 0,9 s por execução; a busca aleatória, cerca de 0,5 s; o PSO, de 2,3 a 3,2 s, por atualizar 80 velocidades por partícula a cada passo. A comparação principal é por avaliações.
-- **Viabilidade:** no I03, AG e CLONALG avaliam quase só provas viáveis, porque trabalham perto de provas que já respeitam o tempo. No I01, todos os métodos ficam entre 0,67 e 0,77 de candidatos viáveis, pois as provas boas usam quase todos os 40 minutos e qualquer troca por uma questão mais longa estoura o limite.
+- **I01 é a instância que separa os métodos:** o alvo 4 exige questões de nível 4 e 5, que levam de 4 a 7 minutos, e o limite de 40 minutos impede chegar à média 4. O AG encontrou o ótimo provado nas 10 sementes; o CLONALG, em 6; o PSO e a busca aleatória, em nenhuma.
+- **AG e CLONALG:** os dois fazem ajustes locais de poucas trocas, que é o necessário perto do ótimo. No I01, o AG foi mais consistente: a recombinação junta partes de provas boas diferentes, e a regra de filho repetido evita reavaliar os pais: nas execuções finais, em média só 1,0% (I02) a 4,5% (I01) das avaliações do AG repetiram uma prova já vista (de 0,3% a 7,4% por execução). Nenhuma ablação isola o efeito de cada componente. O CLONALG concentra a busca nos 10 melhores anticorpos e, fora do ótimo, terminou em J = 0,0825 em três execuções e em 0,100 em uma.
+- **Por que o PSO ficou atrás:** cada bit é sorteado de forma independente pela sigmoide. Nas dez execuções finais no I03, a nova máscara de uma partícula diferiu da anterior em média em 31 das 80 posições por passo, já após o reparo, em parte porque o sorteio produz cerca de 39 questões e o reparo descarta ao acaso as excedentes. A busca fica exploratória e não faz os ajustes finos de poucas trocas.
+- **Tempo:** AG e CLONALG levam de 0,7 a 0,9 s por execução; a busca aleatória, cerca de 0,5 s; o PSO, de 2,3 a 3,2 s, quase todo no reparo: a máscara sorteada tem em média 39 questões, e o reparo remove de 19 a 29 delas até chegar a K. A comparação principal é por avaliações.
+- **Viabilidade:** a fração de candidatos viáveis mede o quanto cada método explora regiões que respeitam o tempo, não a qualidade. No I03, AG e CLONALG avaliam quase só provas viáveis. No I01, todos ficam entre 0,67 e 0,77: na busca aleatória, isso reflete o tempo médio de dez questões (cerca de 36 minutos); em AG e CLONALG, as boas provas usam quase todos os 40 minutos, e trocar uma questão por outra mais longa estoura o limite.
+- **Testes estatísticos** (`python -m src.significance`, tabela `p2_mann_whitney.csv`): pelo teste de Mann-Whitney unilateral, com valor-p exato condicional aos empates, AG, CLONALG e PSO têm J menor que a busca aleatória no I01 (p ≤ 0,001); a vantagem do AG sobre o CLONALG é mais fraca (p = 0,043; 0,087 bilateral). No I03, AG e CLONALG empatam e superam o PSO e a busca aleatória (p < 0,001).
 
 ---
 
 ## Testes, sementes e ambiente
 
-`python -m unittest discover -s tests -t .` executa 44 testes das regras do projeto:
+`python -m unittest discover -s tests -t .` executa 47 testes das regras do projeto:
 
 | Arquivo | O que verifica |
 | --- | --- |
 | `test_problem.py` | Caso controlado de 8 questões com ótimo conhecido (J = 0), tempo excedido (J = 0,2625, F = 4,2625), tópico ausente, máscara vazia, quantidade errada e enumeração dos 70 subconjuntos de 4 questões contra um cálculo independente |
 | `test_repair_budget.py` | Reparo em 600 máscaras aleatórias, prova válida inalterada, tempo não reparado, orçamento nunca ultrapassado e curva vazia antes do primeiro viável |
 | `test_genetic.py`, `test_swarm.py`, `test_immune.py` | Operadores de cada método (inclusive o filho repetido do AG e a intensidade da hipermutação), orçamento exato, reprodutibilidade e ótimo do caso controlado |
-| `test_experiment.py` | Orçamento exato da busca aleatória e um fluxo aleatório distinto para cada combinação de semente, método e cenário |
+| `test_significance.py` | McNemar exato e Mann-Whitney exato em casos calculados à mão |
+| `test_experiment.py` | Orçamento exato da busca aleatória e um fluxo aleatório distinto para cada combinação de semente, método e instância |
 | `test_train_models.py`, `test_evaluate.py` | Desempate da seleção, tamanho das grades, quatro métricas e ordem da matriz de confusão num caso calculado à mão |
 
 | Uso | Semente |
 | --- | --- |
-| Divisão treino/teste, folds e modelos da Parte 1 | 2026, 2027 e 2028 |
+| Divisão treino/teste, partições e modelos da Parte 1 | 2026, 2027 e 2028 |
 | Piloto da Parte 2 | 11 e 12 |
-| Comparação final da Parte 2 | 101 a 110, com fluxos derivados por método e cenário |
+| Comparação final da Parte 2 | 101 a 110, com fluxos derivados por método e instância |
 
-Ambiente dos resultados: Windows 10 (64 bits), AMD Ryzen 5 5500U, 10 GB de RAM, Python 3.13.13, execução sequencial em um processo. Versões, parâmetros, pesos e equipamento estão registrados em `results/p1_protocolo_congelado.json` e `results/runs/final/protocol.json`.
+Ambiente dos resultados: Windows 10 (64 bits), AMD Ryzen 5 5500U, 12 GB de RAM, Python 3.13.13, execução sequencial em um processo. Versões, parâmetros, pesos e equipamento estão registrados em `results/p1_protocolo_congelado.json` e `results/runs/final/protocol.json`.
 
 ## Limitações
 
-- **Rice:** um único estudo, com duas variedades e condições de captura fixas; o teste vem de uma única divisão 80/20. As diferenças entre os cinco modelos (menos de 0,01 de F1 macro) são pequenas demais para afirmar superioridade sem teste estatístico, e algumas escolhas ficaram na borda das grades.
+- **Rice:** um único estudo, com duas variedades e condições de captura fixas; o teste vem de uma única divisão 80/20. As diferenças entre os cinco modelos (menos de 0,01 de F1 macro) não foram significativas pelo teste de McNemar, e algumas escolhas ficaram na borda das grades.
 - **Protocolo da Parte 1:** o protocolo congelado e os resultados do teste foram registrados no mesmo commit; a ordem (validação, congelamento e só então teste) é garantida pelo código, que só lê o teste em `evaluate.py`.
 - **Banco de questões:** dificuldade e tempo são estimativas didáticas, sem medição com alunos, e cada questão tem um único tópico. O tempo acompanha de perto a dificuldade (correlação 0,97), o que torna o limite de tempo quase um teto para a dificuldade média.
 - **Formulação:** os pesos 0,7/0,3, a penalidade 10 e o deslocamento do alvo são escolhas de projeto, iguais para todos os métodos. A ordem das questões não é otimizada, e na prática só a violação de tempo é penalizada, porque o reparo corrige quantidade e cobertura.
-- **Cenários:** o I02 não diferencia os métodos, e no I03 AG e CLONALG chegam ao ótimo em até 800 avaliações. Como K e T mudam junto com a extensão, os cenários não isolam o efeito da extensão.
+- **Instâncias:** o I02 não diferencia os métodos, e no I03 AG e CLONALG chegam ao ótimo em até 800 avaliações. Como K e T mudam junto com a extensão do conteúdo, as instâncias não isolam o efeito da extensão.
 - **Parâmetros:** fixados antes da comparação, sem ajuste fino por método; outros valores poderiam mudar a posição do PSO.
 
 ## Referências
 
 - Cinar, I.; Koklu, M. Rice (Cammeo and Osmancik). UCI Machine Learning Repository, 2019. DOI: [10.24432/C5MW4Z](https://doi.org/10.24432/C5MW4Z).
 - Kennedy, J.; Eberhart, R. C. A discrete binary version of the particle swarm algorithm. *IEEE International Conference on Systems, Man, and Cybernetics*, 1997.
+- Shi, Y.; Eberhart, R. A modified particle swarm optimizer. *IEEE International Conference on Evolutionary Computation*, 1998.
 - de Castro, L. N.; Von Zuben, F. J. Learning and optimization using the clonal selection principle. *IEEE Transactions on Evolutionary Computation*, 6(3), 2002.
 - Pedregosa, F. et al. Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, 12, 2011.
