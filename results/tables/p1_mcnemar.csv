@@ -1,0 +1,11 @@
+model_a,model_b,only_a_correct,only_b_correct,p_value
+tree,knn,12,15,0.7011080384254456
+tree,svm,5,11,0.210113525390625
+tree,random_forest,8,10,0.8145294189453125
+tree,adaboost,7,9,0.803619384765625
+knn,svm,7,10,0.629058837890625
+knn,random_forest,11,10,1.0
+knn,adaboost,10,9,1.0
+svm,random_forest,8,4,0.3876953125
+svm,adaboost,6,2,0.2890625
+random_forest,adaboost,4,4,1.0
