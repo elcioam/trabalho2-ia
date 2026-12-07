@@ -46,4 +46,4 @@ Para repetir a análise, abra o [notebook de Rice](../notebooks/eda.ipynb) com o
 
 ## Dados da Parte 2
 
-O banco de questões do problema 44 é independente de Rice e não usa o alvo do dataset de arroz para estimar a dificuldade das questões.
+O banco de questões do problema 44 (`data/optimization/questions.csv`) é independente de Rice. Ele foi elaborado pela dupla para este trabalho e tem 80 questões de fundamentos de Python, com as colunas `id`, `topic`, `statement` (enunciado), `difficulty` (1 a 5), `estimated_minutes`, `source` e `concepts`. Dificuldade e tempo são estimativas didáticas.

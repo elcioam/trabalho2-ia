@@ -45,7 +45,7 @@ FROZEN_PROTOCOL = Path("results/p1_protocolo_congelado.json")
 
 
 def model_families() -> dict[str, dict]:
-    """Pipeline base e grade de cada família, na ordem fixa do planejamento."""
+    """Pipeline base e grade de cada família, na ordem fixada antes dos experimentos."""
     stump = DecisionTreeClassifier(max_depth=1, random_state=MODEL_SEED)
     return {
         # Árvore e ensembles de árvores usam limiares por atributo: dispensam escala.

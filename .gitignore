@@ -17,7 +17,7 @@ htmlcov/
 Thumbs.db
 .DS_Store
 
-# Dados e artefatos intermediários; a política de publicação está no planejamento
+# Dados baixados e artefatos intermediários, regenerados pelos scripts
 data/raw/
 data/processed/
 results/tmp/
