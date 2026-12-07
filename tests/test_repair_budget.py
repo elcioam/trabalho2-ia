@@ -91,6 +91,21 @@ class BudgetTest(unittest.TestCase):
 
 
 class BankTest(unittest.TestCase):
+    def test_i01_optimum_bound(self):
+        """Com K = 10 e T = 40, a maior soma de dificuldades é 38 (média 3,8), logo J >= 0,065."""
+        questions = problem.load_bank(ROOT / "data" / "optimization" / "questions.csv")
+        # best[k][m]: maior soma de dificuldades com k questões e m minutos (mochila exata).
+        best = [[-1] * 41 for _ in range(11)]
+        best[0][0] = 0
+        for q in questions:
+            t, d = int(q["minutes"]), q["difficulty"]
+            for k in range(10, 0, -1):
+                for m in range(40, t - 1, -1):
+                    if best[k - 1][m - t] >= 0:
+                        best[k][m] = max(best[k][m], best[k - 1][m - t] + d)
+        self.assertEqual(max(best[10]), 38)
+        self.assertAlmostEqual(0.7 * (4 - 3.8) / 4 + 0.3 * 0.1, 0.065)
+
     def test_instances_load(self):
         instances = problem.load_instances(
             ROOT / "configs" / "optimization_instances.json",
