@@ -47,6 +47,21 @@ def swap_mutation(mask: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     return child
 
 
+def make_child(p1, p2, instance: Instance, config: GAConfig, rng: np.random.Generator) -> np.ndarray:
+    """Cruzamento, mutação e reparo de um descendente.
+
+    Um filho idêntico a um dos pais repetiria uma avaliação já feita. Nesse
+    caso ele recebe uma troca de questão, o que preserva a diversidade.
+    """
+    child = uniform_crossover(p1, p2, rng) if rng.random() < config.crossover_rate else p1.copy()
+    if rng.random() < config.mutation_rate:
+        child = swap_mutation(child, rng)
+    child = repair(child, instance, rng)[0]
+    if np.array_equal(child, p1) or np.array_equal(child, p2):
+        child = repair(swap_mutation(child, rng), instance, rng)[0]
+    return child
+
+
 def run_ga(
     instance: Instance, seed: int, max_evaluations: int, config: GAConfig = GAConfig()
 ) -> Evaluator:
@@ -68,10 +83,7 @@ def run_ga(
             while len(new_pop) < config.population:
                 p1 = population[tournament(scores, config.tournament, rng)]
                 p2 = population[tournament(scores, config.tournament, rng)]
-                child = uniform_crossover(p1, p2, rng) if rng.random() < config.crossover_rate else p1.copy()
-                if rng.random() < config.mutation_rate:
-                    child = swap_mutation(child, rng)
-                child = repair(child, instance, rng)[0]
+                child = make_child(p1, p2, instance, config, rng)
                 new_scores.append(evaluator(child))
                 new_pop.append(child)
             population, scores = new_pop, new_scores

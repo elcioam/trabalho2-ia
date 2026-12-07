@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from src.optimization import problem
-from src.optimization.genetic import run_ga, swap_mutation, uniform_crossover
+from src.optimization.genetic import GAConfig, make_child, run_ga, swap_mutation, uniform_crossover
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,6 +28,14 @@ class GeneticTest(unittest.TestCase):
         child = swap_mutation(mask, np.random.default_rng(1))
         self.assertEqual(child.sum(), mask.sum())
         self.assertEqual(int(np.abs(child - mask).sum()), 2)
+
+    def test_child_never_repeats_identical_parents(self):
+        parent = problem.mask_from_ids(["A1", "A2", "B1", "B2"], self.small)
+        rng = np.random.default_rng(4)
+        for _ in range(200):
+            child = make_child(parent, parent.copy(), self.small, GAConfig(), rng)
+            self.assertEqual(child.sum(), 4)
+            self.assertFalse(np.array_equal(child, parent))
 
     def test_budget_and_reproducibility(self):
         a = run_ga(self.small, seed=5, max_evaluations=137)

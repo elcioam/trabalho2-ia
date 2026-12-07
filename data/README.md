@@ -2,7 +2,7 @@
 
 ## Escolha e origem
 
-**Rice (Cammeo and Osmancik)** foi escolhida por Elcio e Kauã em **12/11/2026**. A tarefa será classificar a variedade do grão a partir das medidas tabulares já disponibilizadas, sem processamento das imagens originais.
+**Rice (Cammeo and Osmancik)** foi escolhida pela dupla em **12/11/2026** e apresentada ao professor, que autorizou seu uso na Parte 1. A tarefa é classificar a variedade do grão a partir das medidas tabulares disponibilizadas, sem processamento das imagens originais.
 
 | Campo | Registro |
 | --- | --- |
@@ -16,6 +16,7 @@
 | Alvo | `Class`, com Cammeo e Osmancik |
 | Dimensão conferida | 3.810 registros e sete atributos numéricos |
 | Escolha pela dupla | 12/11/2026 |
+| Apresentação ao professor | Base apresentada e autorizada para a Parte 1 |
 
 Os sete atributos são `Area`, `Perimeter`, `Major_Axis_Length`, `Minor_Axis_Length`, `Eccentricity`, `Convex_Area` e `Extent`. A coluna `Class` é usada como alvo.
 

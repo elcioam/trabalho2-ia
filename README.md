@@ -1,6 +1,8 @@
 # Trabalho 2 - Inteligência Artificial
 
-Disciplina G05IART0.02, CEFET-MG, 2026/2. Dupla: **Elcio Amorim** e **Kauã**.
+Disciplina G05IART0.02 (Inteligência Artificial), CEFET-MG, campus Divinópolis, 2026/2. Prof. Tiago Alves de Oliveira.
+
+Dupla: **Élcio Costa Amorim Neto** e **Kauã Lucas de Jesus Silva**.
 
 O trabalho reúne duas investigações computacionais independentes, implementadas em Python:
 
@@ -12,7 +14,7 @@ O trabalho reúne duas investigações computacionais independentes, implementad
 ## Resultados em destaque
 
 - **Parte 1:** os cinco classificadores ficaram entre 0,920 e 0,928 de F1 macro no teste reservado. O SVM linear foi o melhor tanto na validação cruzada quanto no teste. A padronização melhorou KNN e SVM em 0,04 a 0,05 de F1 macro.
-- **Parte 2:** com 5.000 avaliações por execução, AG e CLONALG chegaram ao ótimo do cenário I03 em todas as 10 sementes e ficaram bem abaixo da busca aleatória no I01, o cenário mais restrito. O PSO binário ficou entre eles e a referência.
+- **Parte 2:** com 5.000 avaliações por execução, o AG chegou ao ótimo provado dos três cenários em todas as 10 sementes. O CLONALG chegou ao ótimo do I02 e do I03 sempre e ao do I01, o cenário mais restrito, em 6 de 10. O PSO binário ficou entre eles e a busca aleatória de referência.
 
 ![Matrizes de confusão dos cinco modelos no teste](results/figures/p1_confusion_matrices.png)
 
@@ -61,13 +63,13 @@ Os comandos abaixo, na ordem, regeneram todos os resultados (sempre com o Python
 | --- | --- | --- | --- |
 | 1. Baixar Rice e conferir o hash | `python -m src.supervised.data` | `data/raw/rice/` | segundos |
 | 2. Auditar e reservar o teste | `python -m src.supervised.prepare` | `data/processed/split_manifest.json` | segundos |
-| 3. Análise exploratória | executar `notebooks/eda.ipynb` | `results/figures/p1_eda_*.png` | segundos |
+| 3. Análise exploratória | `python -m jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb` (ou abrir com `python -m jupyter notebook`) | `results/figures/p1_eda_*.png` | segundos |
 | 4. Validação cruzada e congelamento | `python -m src.supervised.train_models` | `results/tables/p1_cv_*.csv`, `p1_scaling.csv`, `results/p1_protocolo_congelado.json` | cerca de 1 min |
 | 5. Avaliação única no teste | `python -m src.supervised.evaluate` | `results/tables/p1_test_*.csv` e figuras `p1_*.png` | segundos |
 | 6. Piloto da Parte 2 | `python -m src.optimization.experiment --fase piloto` | `results/runs/piloto/` | cerca de 5 s |
 | 7. Comparação final | `python -m src.optimization.experiment --fase final` | `results/runs/final/` | cerca de 2,5 min |
 | 8. Tabelas e curvas da Parte 2 | `python -m src.optimization.analyze` | `results/tables/p2_summary.csv`, `results/figures/p2_*.png` | segundos |
-| 9. Testes | `python -m unittest discover -s tests -t .` | 40 testes | cerca de 2 s |
+| 9. Testes | `python -m unittest discover -s tests -t .` | 44 testes | cerca de 2 s |
 
 O passo 1 recusa um arquivo cujo SHA-256 difira do registrado. Os passos 5, 7 e 8 só leem arquivos gerados pelos passos anteriores.
 
@@ -86,7 +88,7 @@ O passo 1 recusa um arquivo cujo SHA-256 difira do registrado. Os passos 5, 7 e 
 | Atributos | 7 medidas extraídas de imagens: `Area`, `Perimeter`, `Major_Axis_Length`, `Minor_Axis_Length`, `Eccentricity`, `Convex_Area`, `Extent` |
 | Tarefa | Classificação binária do alvo `Class` |
 
-A base é real, tabular e de tamanho adequado para validar cinco famílias de modelos com grades de hiperparâmetros. As medidas têm escalas muito diferentes (área em milhares de px², extensão entre 0 e 1), o que permite observar o efeito da padronização em KNN e SVM. A auditoria encontrou zero ausentes, infinitos, linhas repetidas ou vetores de medidas repetidos; nenhuma linha foi removida. Detalhes em [data/README.md](data/README.md).
+A base foi apresentada ao professor e autorizada para esta parte do trabalho antes dos experimentos. Ela é real, tabular e de tamanho adequado para validar cinco famílias de modelos com grades de hiperparâmetros. As medidas têm escalas muito diferentes (área em milhares de px², extensão entre 0 e 1), o que permite observar o efeito da padronização em KNN e SVM. A auditoria encontrou zero ausentes, infinitos, linhas repetidas ou vetores de medidas repetidos; nenhuma linha foi removida. Detalhes em [data/README.md](data/README.md).
 
 ### 1.2 Protocolo de avaliação
 
@@ -122,7 +124,7 @@ São **41 configurações**, 205 ajustes de validação e 5 reajustes finais. Os
 
 ### 1.5 Validação cruzada (treino)
 
-Média ± desvio-padrão nos cinco folds da configuração escolhida (`p1_cv_summary.csv`; todas as configurações em `p1_cv_candidates.csv`):
+Média ± desvio-padrão nos cinco folds da configuração escolhida (`p1_cv_summary.csv`; todas as configurações em `p1_cv_candidates.csv`). Nesta parte, o desvio-padrão é o populacional, calculado sobre os cinco folds como no scikit-learn:
 
 | Modelo | Configuração escolhida | Acurácia | Precisão macro | Revocação macro | F1 macro |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -137,6 +139,7 @@ Média ± desvio-padrão nos cinco folds da configuração escolhida (`p1_cv_sum
 - **Árvore:** as rasas (profundidade 3) foram as melhores; sem limite de profundidade, o F1 caiu para 0,884 a 0,901, com o maior desvio entre folds, sinal de sobreajuste.
 - **KNN:** o F1 cresce com o número de vizinhos (k=3: 0,907; k=5: 0,918; k=11: 0,924), porque mais vizinhos suavizam a fronteira na região de sobreposição.
 - **SVM:** todas as nove configurações ficaram entre 0,927 e 0,930; o kernel linear basta.
+- **Escolhas quase empatadas:** em todas as famílias, a primeira e a segunda configuração diferem cerca de 0,0003 de F1 macro. Várias escolhas ficaram na borda da grade (k = 11, profundidade 3 na árvore, 200 estimadores e taxa 0,5 no AdaBoost), então valores fora da grade poderiam ser um pouco melhores.
 
 ### 1.6 Efeito da padronização
 
@@ -187,7 +190,7 @@ As matrizes de confusão estão na figura do início deste documento (contagens 
 
 **44. Montagem de prova a partir de banco de questões equilibrando dificuldade e tópicos.** Escolher exatamente K questões de um banco para que a dificuldade média fique próxima de um alvo e a distribuição de tópicos fique próxima da desejada, respeitando o tempo máximo e a cobertura mínima de cada tópico.
 
-**Banco** (`data/optimization/questions.csv`): 80 questões de fundamentos de Python, elaboradas para este trabalho, nos tópicos variáveis, controle de fluxo, funções e coleções. São 20 por tópico e 4 por nível de dificuldade em cada tópico. A dificuldade vai de 1 (reconhecimento direto) a 5 (raciocínio ou depuração com várias etapas). O tempo estimado cresce com a dificuldade sem ser cópia dela (média de 1,0 min no nível 1 e 6,6 min no nível 5). Dificuldade e tempo são estimativas didáticas, sem calibração com alunos.
+**Banco** (`data/optimization/questions.csv`): 80 questões de fundamentos de Python, elaboradas para este trabalho, nos tópicos variáveis, controle de fluxo, funções e coleções. São 20 por tópico e 4 por nível de dificuldade em cada tópico. A dificuldade vai de 1 (reconhecimento direto) a 5 (raciocínio ou depuração com várias etapas). O tempo estimado acompanha de perto a dificuldade (correlação 0,97; 1 min no nível 1 e 6 a 7 min no nível 5), e nenhuma questão leva menos minutos que o seu nível. Dificuldade e tempo são estimativas didáticas, sem calibração com alunos.
 
 **Entradas da prova:** número de questões K, dificuldade base D_base (1 a 5), tempo máximo T (minutos) e extensão do conteúdo e (0 = curto, 1 = extenso). O alvo é calculado **uma vez, antes da busca**: `D_alvo = clip(D_base + (1 − 2e), 1, 5)`. Conteúdo extenso leva a uma prova mais tranquila; conteúdo curto permite uma prova mais difícil.
 
@@ -223,7 +226,7 @@ F(x) = J(x) + 10 · P(x)                                         custo de busca
 
 **Decisões de formulação:**
 
-- As violações são penalizadas igualmente nos três métodos, e o tempo não é corrigido pelo reparo: uma prova acima de T continua inviável.
+- As violações são penalizadas igualmente nos três métodos, e o tempo não é corrigido pelo reparo: uma prova acima de T continua inviável. Como o reparo sempre corrige a quantidade e a cobertura, na prática a penalidade só aparece por excesso de tempo; os outros dois termos protegem o avaliador contra candidatos não reparados.
 - A máscara indica quais questões entram; a aleatoriedade vem da amostragem sobre o banco inteiro e dos operadores, nunca das primeiras linhas do banco.
 - O alvo e a dificuldade das questões nunca mudam durante a busca. Os métodos, inclusive o CLONALG, apenas aproximam a média do alvo.
 
@@ -244,6 +247,7 @@ F(x) = J(x) + 10 · P(x)                                         custo de busca
 | Seleção | torneio de tamanho 3 com o comparador comum |
 | Cruzamento | uniforme, probabilidade 0,8 (sem cruzamento, o filho copia o primeiro pai) |
 | Mutação | probabilidade 0,2: troca uma questão escolhida por uma não escolhida |
+| Filho repetido | se, após o reparo, o filho for idêntico a um dos pais, recebe uma troca extra, para não gastar avaliação com uma prova já conhecida |
 | Substituição | geracional com elitismo de 2 indivíduos, seguida do reparo comum |
 
 **PSO binário** (`swarm.py`), adaptado de Kennedy e Eberhart (1997): cada partícula tem posição binária, velocidade real por questão, melhor posição própria (pbest) e acesso à melhor posição coletiva (gbest).
@@ -263,8 +267,10 @@ São 40 partículas com velocidade inicial em U(−1, 1). A posição guardada �
 | População | 40 anticorpos aleatórios |
 | Afinidade | `A = 1 / (1 + F)`; para viáveis, F = J |
 | Seleção e clonagem | os 10 melhores pelo comparador comum, 5 clones cada; os pais são preservados |
-| Hipermutação | `h = max(1, ⌈h_max · (1 − A)⌉)` trocas, com `h_max = max(2, ⌊K/3⌋)`: menor afinidade, mais trocas |
+| Hipermutação | `h = max(1, ⌈h_max · (1 − a)⌉)` trocas, com `h_max = max(2, ⌊K/3⌋)` e `a` a afinidade normalizada pela posição entre os 10 selecionados (1 para o melhor, 0 para o pior): o melhor recebe 1 troca e o pior, h_max |
 | Renovação | ficam os 36 melhores entre pais e clones e entram 4 anticorpos novos |
+
+A afinidade é normalizada pela posição porque as afinidades das provas viáveis ficam muito próximas (todas entre 0,8 e 1). Sem a normalização, a intensidade seria praticamente a mesma para todos os anticorpos selecionados.
 
 **Busca aleatória** (`experiment.py`): sorteia máscaras com o mesmo reparo e avaliador até esgotar o orçamento. Serve de referência.
 
@@ -279,31 +285,37 @@ São 40 partículas com velocidade inicial em U(−1, 1). A posição guardada �
 | Curvas | melhor J viável a cada 100 avaliações |
 | Conferência | `check_runs` confirma o orçamento exato e reavalia cada melhor prova |
 
-**Piloto** (sementes 11 e 12, 500 avaliações, `results/runs/piloto/`): rodou sem erros e mostrou que o I02 atinge J = 0,015 até na busca aleatória. Esse é o **ótimo exato** do I02: com K = 15, as cotas de 25% (3,75 por tópico) não são inteiras, e a melhor divisão possível, 4/4/4/3, dá `E_topicos = 0,05` e, portanto, `J ≥ 0,3 × 0,05 = 0,015`. Os cenários e parâmetros foram mantidos sem alteração para a rodada final.
+**Piloto** (sementes 11 e 12, 500 avaliações, `results/runs/piloto/`): rodou sem erros e mostrou que o I02 atinge J = 0,015 até na busca aleatória. Os cenários e parâmetros foram mantidos sem alteração para a rodada final.
+
+**Ótimos exatos dos cenários.** Os três ótimos foram provados a partir do banco, sem depender dos algoritmos:
+
+- **I02 (0,015):** com K = 15, as cotas de 25% (3,75 por tópico) não são inteiras. A melhor divisão possível, 4/4/4/3, dá `E_topicos = 0,05`, logo `J ≥ 0,3 × 0,05 = 0,015`, e existem provas viáveis com média exatamente 3.
+- **I03 (0):** 20 questões permitem 5 por tópico e média exatamente 2 dentro de 70 minutos.
+- **I01 (0,065):** com K = 10, a melhor divisão de tópicos é 3/3/2/2 (`E_topicos = 0,1`). No banco, toda questão leva pelo menos tantos minutos quanto o seu nível, e só 6 questões de nível 4 (nenhuma de nível 5) levam exatamente o seu nível em minutos. Com 40 minutos, uma soma de dificuldades de 39 ou mais exigiria no máximo uma questão com tempo acima do nível, e mesmo assim a soma máxima seria 5 + 6 × 4 + 3 × 3 = 38. Logo a média é no máximo 3,8, e `J ≥ 0,7 × 0,2/4 + 0,3 × 0,1 = 0,065`. Uma busca exaustiva por programação dinâmica sobre os 80 itens confirmou a soma máxima de 38.
 
 ### 2.6 Resultados
 
-Melhor J viável ao final das 5.000 avaliações nas 10 sementes. Todas as 120 execuções encontraram prova viável (`p2_summary.csv`; uma linha por execução em `results/runs/final/runs.csv`). O desvio-padrão é amostral.
+Melhor J viável ao final das 5.000 avaliações nas 10 sementes. Todas as 120 execuções encontraram prova viável (`p2_summary.csv`; uma linha por execução em `results/runs/final/runs.csv`). Nesta parte, o desvio-padrão é amostral. As avaliações até o ótimo são lidas na grade de 100 em 100 e consideram só as execuções que o atingiram.
 
-**I01-curto** (K = 10, T = 40 min, alvo 4):
-
-| Método | Melhor J | Média ± desvio | Mediana (IQR) | No melhor conhecido (0,065) | Tempo médio (s) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| AG | 0,0650 | 0,0895 ± 0,0148 | 0,0825 (0,0175) | 1/10 | 0,71 |
-| PSO binário | 0,0825 | 0,1042 ± 0,0111 | 0,1000 (0,0150) | 0/10 | 3,45 |
-| **CLONALG** | **0,0650** | **0,0772 ± 0,0118** | 0,0825 (0,0175) | **4/10** | 0,61 |
-| Busca aleatória | 0,1150 | 0,1182 ± 0,0043 | 0,1175 (0,0000) | 0/10 | 0,54 |
-
-**I02-medio** (K = 15, T = 55 min, alvo 3; ótimo exato 0,015): os quatro métodos chegaram ao ótimo em 10 de 10 execuções (média 0,0150 ± 0,0000). Mediana de avaliações até o ótimo: CLONALG 100, AG 150, busca aleatória 150 e PSO 400. Tempos médios: 0,64 s, 0,69 s, 0,51 s e 2,97 s.
-
-**I03-extenso** (K = 20, T = 70 min, alvo 2; ótimo exato 0):
+**I01-curto** (K = 10, T = 40 min, alvo 4; ótimo 0,065):
 
 | Método | Melhor J | Média ± desvio | Mediana (IQR) | No ótimo | Avaliações até o ótimo (mediana) | Tempo médio (s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **AG** | **0,0000** | **0,0000 ± 0,0000** | 0,0000 (0,0000) | **10/10** | 400 | 0,69 |
-| PSO binário | 0,0000 | 0,0119 ± 0,0053 | 0,0150 (0,00625) | 1/10 | 900 | 2,46 |
-| **CLONALG** | **0,0000** | **0,0000 ± 0,0000** | 0,0000 (0,0000) | **10/10** | 400 | 0,60 |
-| Busca aleatória | 0,0300 | 0,0380 ± 0,0066 | 0,03875 (0,0088) | 0/10 | — | 0,51 |
+| **AG** | **0,0650** | **0,0650 ± 0,0000** | 0,0650 (0,0000) | **10/10** | 2.100 | 0,88 |
+| PSO binário | 0,0825 | 0,1042 ± 0,0111 | 0,1000 (0,0150) | 0/10 | — | 3,18 |
+| CLONALG | 0,0650 | 0,07375 ± 0,0124 | 0,0650 (0,0175) | 6/10 | 2.250 | 0,68 |
+| Busca aleatória | 0,1150 | 0,1182 ± 0,0043 | 0,1175 (0,0000) | 0/10 | — | 0,50 |
+
+**I02-medio** (K = 15, T = 55 min, alvo 3; ótimo 0,015): os quatro métodos chegaram ao ótimo nas 10 execuções (média 0,0150 ± 0,0000). Mediana de avaliações até o ótimo: AG 100, CLONALG 100, busca aleatória 150 e PSO 400. Tempos médios: 0,91 s, 0,83 s, 0,48 s e 2,71 s.
+
+**I03-extenso** (K = 20, T = 70 min, alvo 2; ótimo 0):
+
+| Método | Melhor J | Média ± desvio | Mediana (IQR) | No ótimo | Avaliações até o ótimo (mediana) | Tempo médio (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **AG** | **0,0000** | **0,0000 ± 0,0000** | 0,0000 (0,0000) | **10/10** | 400 | 0,87 |
+| PSO binário | 0,0000 | 0,0119 ± 0,0053 | 0,0150 (0,00625) | 1/10 | 900 | 2,34 |
+| **CLONALG** | **0,0000** | **0,0000 ± 0,0000** | 0,0000 (0,0000) | **10/10** | 550 | 0,87 |
+| Busca aleatória | 0,0300 | 0,0380 ± 0,0066 | 0,03875 (0,00875) | 0/10 | — | 0,46 |
 
 ![Distribuição do resultado final por método](results/figures/p2_final_boxplots.png)
 
@@ -311,37 +323,40 @@ Melhor J viável ao final das 5.000 avaliações nas 10 sementes. Todas as 120 e
 
 | Cenário | AG | PSO | CLONALG | Aleatória |
 | --- | ---: | ---: | ---: | ---: |
-| I01-curto | 0,89 | 0,75 | 0,66 | 0,77 |
-| I02-medio | 0,92 | 0,60 | 0,73 | 0,59 |
+| I01-curto | 0,77 | 0,75 | 0,67 | 0,77 |
+| I02-medio | 0,77 | 0,60 | 0,66 | 0,59 |
 | I03-extenso | 0,99 | 0,79 | 0,95 | 0,43 |
 
-**Exemplos de melhores provas** (IDs na ordem de apresentação):
+**Exemplos de provas ótimas** (IDs na ordem de apresentação):
 
 | Cenário | Execução | J | Questões | Dificuldade média | Tempo | Tópicos (var/ctl/fun/col) |
 | --- | --- | ---: | --- | ---: | ---: | --- |
-| I01-curto | AG, semente 105 | 0,065 | CTL20, FUN15, VAR04, VAR19, CTL13, CTL14, VAR14, COL14, COL18, FUN07 | 3,8 (alvo 4) | 40 de 40 min | 3/3/2/2 |
-| I03-extenso | AG, semente 101 | 0,000 | CTL12, COL05, CTL07, FUN08, COL03, CTL16, VAR17, VAR12, COL11, CTL11, FUN13, VAR11, VAR02, VAR16, FUN17, COL06, COL01, FUN11, CTL08, FUN18 | 2,0 (alvo 2) | 48 de 70 min | 5/5/5/5 |
+| I01-curto | AG, semente 101 | 0,065 | VAR14, COL18, FUN09, VAR19, CTL13, FUN19, VAR04, CTL04, CTL14, COL14 | 3,8 (alvo 4) | 40 de 40 min | 3/3/2/2 |
+| I03-extenso | AG, semente 101 | 0,000 | CTL13, FUN02, COL05, FUN06, FUN01, CTL18, CTL16, CTL11, COL13, CTL12, COL12, VAR11, VAR01, VAR19, COL16, FUN07, VAR02, FUN12, VAR06, COL17 | 2,0 (alvo 2) | 44 de 70 min | 5/5/5/5 |
+
+A prova ótima do I01 usa oito questões de nível 4 e duas de nível 3 e ocupa exatamente os 40 minutos: é o limite de dificuldade que o tempo permite.
 
 ### 2.7 Discussão da Parte 2
 
-- **Ganho sobre a referência:** no I01 e no I03, AG e CLONALG terminam bem abaixo da busca aleatória (I03: 0,000 contra 0,038; I01: 0,077 a 0,090 contra 0,118), e o PSO fica entre eles. O I02 tem ótimo fácil de alcançar e não diferencia os métodos.
-- **I01 é o cenário mais restrito:** o alvo 4 pede muitas questões de nível 4 e 5, que levam de 4 a 7 minutos, com limite de 40 minutos para 10 questões. As melhores provas usam exatamente os 40 minutos e chegam a média 3,8. Com K = 10, a melhor divisão de tópicos é 3/3/2/2 (`E_topicos = 0,1`), então J = 0,065 corresponde a uma média 0,2 abaixo do alvo. Esse valor é o melhor encontrado, não um ótimo provado. O CLONALG foi o mais consistente nesse cenário.
-- **Convergência:** no I03, AG e CLONALG chegam a J = 0 com cerca de 400 avaliações em todas as sementes; o PSO desce mais devagar e só uma execução chega a 0.
-- **Por que o PSO ficou atrás:** cada bit é sorteado de forma independente pela sigmoide. Numa medição no I03, a nova máscara diferia da anterior em cerca de 30 das 80 posições por passo, já após o reparo. A busca fica exploratória e não faz os ajustes finos de poucas trocas que a mutação do AG e a hipermutação do CLONALG fazem.
-- **Tempo:** AG, CLONALG e busca aleatória levam de 0,5 a 0,7 s por execução; o PSO, de 2,5 a 3,5 s, por atualizar 80 velocidades por partícula. A comparação principal é por avaliações.
-- **Viabilidade:** o AG tem a maior fração de candidatos viáveis, pois os filhos herdam questões de pais que já respeitam o tempo. O CLONALG tem fração menor no I01, provavelmente pela hipermutação forte dos anticorpos fracos e pelos novos anticorpos, mas foi o que mais vezes chegou ao melhor valor.
+- **Ganho sobre a referência:** no I01 e no I03, AG e CLONALG terminam bem abaixo da busca aleatória (I03: 0,000 contra 0,038; I01: 0,065 e 0,074 contra 0,118), e o PSO fica entre eles e a referência. O I02 tem ótimo fácil de alcançar e não diferencia os métodos.
+- **I01 é o cenário que separa os métodos:** o alvo 4 exige questões de nível 4 e 5, que levam de 4 a 7 minutos, e o limite de 40 minutos impede chegar à média 4. O AG encontrou o ótimo provado nas 10 sementes; o CLONALG, em 6; o PSO e a busca aleatória, em nenhuma.
+- **AG e CLONALG:** os dois fazem ajustes locais de poucas trocas, que é o necessário perto do ótimo. No I01, o AG foi mais consistente: a recombinação junta partes de provas boas diferentes, e a regra de filho repetido mantém o orçamento em provas novas (numa execução de conferência no I01, só 4,3% das avaliações repetiram uma prova já vista). O CLONALG concentra a busca nos 10 melhores anticorpos e, fora do ótimo, terminou em J = 0,0825 em três execuções e em 0,100 em uma.
+- **Por que o PSO ficou atrás:** cada bit é sorteado de forma independente pela sigmoide. Numa medição no I03, a nova máscara diferia da anterior em cerca de 30 das 80 posições por passo, já após o reparo. A busca fica exploratória e não faz os ajustes finos de poucas trocas.
+- **Tempo:** AG e CLONALG levam de 0,7 a 0,9 s por execução; a busca aleatória, cerca de 0,5 s; o PSO, de 2,3 a 3,2 s, por atualizar 80 velocidades por partícula a cada passo. A comparação principal é por avaliações.
+- **Viabilidade:** no I03, AG e CLONALG avaliam quase só provas viáveis, porque trabalham perto de provas que já respeitam o tempo. No I01, todos os métodos ficam entre 0,67 e 0,77 de candidatos viáveis, pois as provas boas usam quase todos os 40 minutos e qualquer troca por uma questão mais longa estoura o limite.
 
 ---
 
 ## Testes, sementes e ambiente
 
-`python -m unittest discover -s tests -t .` executa 40 testes das regras do projeto:
+`python -m unittest discover -s tests -t .` executa 44 testes das regras do projeto:
 
 | Arquivo | O que verifica |
 | --- | --- |
 | `test_problem.py` | Caso controlado de 8 questões com ótimo conhecido (J = 0), tempo excedido (J = 0,2625, F = 4,2625), tópico ausente, máscara vazia, quantidade errada e enumeração dos 70 subconjuntos de 4 questões contra um cálculo independente |
 | `test_repair_budget.py` | Reparo em 600 máscaras aleatórias, prova válida inalterada, tempo não reparado, orçamento nunca ultrapassado e curva vazia antes do primeiro viável |
-| `test_genetic.py`, `test_swarm.py`, `test_immune.py` | Operadores de cada método, orçamento exato, reprodutibilidade e ótimo do caso controlado |
+| `test_genetic.py`, `test_swarm.py`, `test_immune.py` | Operadores de cada método (inclusive o filho repetido do AG e a intensidade da hipermutação), orçamento exato, reprodutibilidade e ótimo do caso controlado |
+| `test_experiment.py` | Orçamento exato da busca aleatória e um fluxo aleatório distinto para cada combinação de semente, método e cenário |
 | `test_train_models.py`, `test_evaluate.py` | Desempate da seleção, tamanho das grades, quatro métricas e ordem da matriz de confusão num caso calculado à mão |
 
 | Uso | Semente |
@@ -354,10 +369,11 @@ Ambiente dos resultados: Windows 10 (64 bits), AMD Ryzen 5 5500U, 10 GB de RAM, 
 
 ## Limitações
 
-- **Rice:** um único estudo, com duas variedades e condições de captura fixas; o teste vem de uma única divisão 80/20. As diferenças entre os cinco modelos (menos de 0,01 de F1 macro) são pequenas demais para afirmar superioridade sem teste estatístico.
-- **Banco de questões:** dificuldade e tempo são estimativas didáticas, sem medição com alunos, e cada questão tem um único tópico.
-- **Formulação:** os pesos 0,7/0,3, a penalidade 10 e o deslocamento do alvo são escolhas de projeto, iguais para todos os métodos. A ordem das questões não é otimizada.
-- **Cenários:** o I02 não diferencia os métodos; como K e T mudam junto com a extensão, os cenários não isolam o efeito da extensão. O valor 0,065 do I01 não foi provado ótimo.
+- **Rice:** um único estudo, com duas variedades e condições de captura fixas; o teste vem de uma única divisão 80/20. As diferenças entre os cinco modelos (menos de 0,01 de F1 macro) são pequenas demais para afirmar superioridade sem teste estatístico, e algumas escolhas ficaram na borda das grades.
+- **Protocolo da Parte 1:** o protocolo congelado e os resultados do teste foram registrados no mesmo commit; a ordem (validação, congelamento e só então teste) é garantida pelo código, que só lê o teste em `evaluate.py`.
+- **Banco de questões:** dificuldade e tempo são estimativas didáticas, sem medição com alunos, e cada questão tem um único tópico. O tempo acompanha de perto a dificuldade (correlação 0,97), o que torna o limite de tempo quase um teto para a dificuldade média.
+- **Formulação:** os pesos 0,7/0,3, a penalidade 10 e o deslocamento do alvo são escolhas de projeto, iguais para todos os métodos. A ordem das questões não é otimizada, e na prática só a violação de tempo é penalizada, porque o reparo corrige quantidade e cobertura.
+- **Cenários:** o I02 não diferencia os métodos, e no I03 AG e CLONALG chegam ao ótimo em até 800 avaliações. Como K e T mudam junto com a extensão, os cenários não isolam o efeito da extensão.
 - **Parâmetros:** fixados antes da comparação, sem ajuste fino por método; outros valores poderiam mudar a posição do PSO.
 
 ## Referências
